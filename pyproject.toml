@@ -1,0 +1,48 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gapwise"
+version = "0.1.0"
+description = "Gapwise: generador de ejercicios con LLM y analisis de habla con Whisper"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "pydantic>=2.7,<3",
+    "spacy>=3.7,<3.9",
+    "errant==3.0.2",
+    "numpy>=1.26",
+    "pandas>=2.1",
+    "scikit-learn>=1.4",
+    "joblib>=1.3",
+]
+
+[project.optional-dependencies]
+# LLM en GPU (Kaggle/Colab con T4). Qwen3 requiere transformers>=4.51.
+gpu = [
+    "torch",
+    "transformers>=4.51",
+    "accelerate>=0.30",
+    "bitsandbytes>=0.43",
+    "datasets>=2.19",
+]
+# Transcripcion y metricas de voz.
+voz = [
+    "faster-whisper>=1.1",
+    "jiwer>=3.0",
+]
+dev = [
+    "pytest>=8",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+markers = [
+    "gpu: necesita GPU (se salta en CPU)",
+    "datos: necesita los archivos de FCE fuera del repo (se salta si no estan)",
+]

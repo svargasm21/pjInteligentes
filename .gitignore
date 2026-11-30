@@ -1,0 +1,33 @@
+# Entorno
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Datos: nunca entran al repositorio (licencias y privacidad).
+datos/
+cache/
+salidas/
+*.csv
+*.jsonl
+cambridge.json
+_fce-released-dataset-*/
+*.zip
+
+# Audio de personas: se borra despues de transcribir.
+*.wav
+*.mp3
+*.m4a
+*.ogg
+*.flac
+*.webm
+
+# Modelos entrenados
+*.joblib
+*.safetensors
+*.bin
+
+# Secretos
+.env
