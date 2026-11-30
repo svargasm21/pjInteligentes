@@ -11,13 +11,21 @@ import shutil
 import subprocess
 import sys
 
-EN_COLAB = "google.colab" in sys.modules
-EN_KAGGLE = "KAGGLE_KERNEL_RUN_TYPE" in os.environ
+# Kaggle se revisa primero: sus imágenes traen el módulo `google.colab` instalado, así que
+# "google.colab" in sys.modules no basta para saber que se está en Colab.
+EN_KAGGLE = (
+    "KAGGLE_KERNEL_RUN_TYPE" in os.environ
+    or "KAGGLE_URL_BASE" in os.environ
+    or pathlib.Path("/kaggle/working").exists()
+)
+EN_COLAB = not EN_KAGGLE and (
+    "COLAB_RELEASE_TAG" in os.environ or "google.colab" in sys.modules
+)
 
-if EN_COLAB:
+if EN_KAGGLE:
+    ENTORNO = "Kaggle (" + os.environ.get("KAGGLE_KERNEL_RUN_TYPE", "?") + ")"
+elif EN_COLAB:
     ENTORNO = "Colab"
-elif EN_KAGGLE:
-    ENTORNO = "Kaggle (" + os.environ["KAGGLE_KERNEL_RUN_TYPE"] + ")"
 else:
     ENTORNO = "local"
 
@@ -98,6 +106,28 @@ def carpeta_del_proyecto(nombre: str = "gapwise-salidas", usar_drive: bool = Fal
     return carpeta
 
 
+_MARCADORES_DATOS = ("_fce-released-dataset-1.1", "dataframe_CEFR_consolidated.csv")
+
+
+def _buscar_datos_kaggle(raiz: pathlib.Path = pathlib.Path("/kaggle/input")) -> pathlib.Path:
+    """Busca el dataset de datos en /kaggle/input, sea cual sea la ruta donde Kaggle lo monte.
+
+    Kaggle monta los datasets en /kaggle/input/<nombre>, pero algunas versiones agregan
+    niveles (por ejemplo /kaggle/input/datasets/<usuario>/<nombre>). Se prueba primero el
+    nombre esperado y después cualquier carpeta (hasta 3 niveles) que tenga los archivos.
+    """
+    por_defecto = raiz / DATASET_KAGGLE
+    if not raiz.exists():
+        return por_defecto
+    candidatas = [por_defecto]
+    for patron in ("*", "*/*", "*/*/*"):
+        candidatas += [p for p in raiz.glob(patron) if p.is_dir()]
+    for c in candidatas:
+        if any((c / m).exists() for m in _MARCADORES_DATOS):
+            return c
+    return por_defecto
+
+
 def ruta_datos() -> pathlib.Path:
     """Carpeta con los datos que no entran al repo (FCE, CSV consolidado, EGP en caché).
 
@@ -108,7 +138,7 @@ def ruta_datos() -> pathlib.Path:
     if var:
         return pathlib.Path(var)
     if EN_KAGGLE:
-        return pathlib.Path("/kaggle/input") / DATASET_KAGGLE
+        return _buscar_datos_kaggle()
     if EN_COLAB:
         return pathlib.Path("/content/drive/MyDrive/Gapwise")
     return RAIZ_REPO.parent / "Gapwise"

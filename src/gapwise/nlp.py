@@ -9,9 +9,21 @@ MODELO_SPACY = "en_core_web_sm"
 
 @lru_cache(maxsize=1)
 def spacy_en():
+    import importlib
+
     import spacy
 
-    return spacy.load(MODELO_SPACY)
+    try:
+        return spacy.load(MODELO_SPACY)
+    except OSError:
+        # Recién instalado en este mismo kernel (Kaggle/Colab) o sin instalar: se descarga
+        # y se refrescan las cachés de importación para no tener que reiniciar el kernel.
+        import subprocess
+        import sys
+
+        subprocess.run([sys.executable, "-m", "spacy", "download", MODELO_SPACY, "-q"], check=True)
+        importlib.invalidate_caches()
+        return spacy.load(MODELO_SPACY)
 
 
 @lru_cache(maxsize=1)
