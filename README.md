@@ -74,19 +74,45 @@ print(calificar(practica.ejercicios[0], "went"))
 - El resto se parte 70/15/15 estratificado por fuente y nivel.
 - Resultado: train 5.762 (70,5 %), validation 942 (11,5 %), test 977 (12,0 %), test externo 488 (6,0 %).
 
-**Resultados de las líneas base**, medidos en CPU. Los hiperparámetros se eligen por QWK en validation:
+**Resultados** (corrida en Kaggle con T4; `resultados/clasificador_resumen.json`). Todo en %, el QWK multiplicado por 100. Los hiperparámetros y el modelo final se eligen por QWK en validation:
 
-| Modelo | Exactitud % (Train / Val / Test / ICLE) | QWK ×100 (Train / Val / Test / ICLE) |
+| Modelo | Exactitud (Train / Val / Test / ICLE) | QWK ×100 (Train / Val / Test / ICLE) |
 |---|---|---|
 | mayoritaria | 27,3 / 23,4 / 23,6 / 23,4 | 0 / 0 / 0 / 0 |
 | rasgos_logreg | 41,3 / 39,6 / 40,7 / 20,5 | 68,0 / 73,9 / 73,3 / 15,3 |
-| **rasgos_gboost** | 88,4 / 51,5 / **55,7** / 31,1 | 94,1 / 77,3 / **78,6** / 19,4 |
-| tfidf_logreg | 99,4 / 45,1 / 42,4 / 26,4 | 99,6 / 68,8 / 68,9 / 22,6 |
-| hibrido_logreg | 98,1 / 47,1 / 50,9 / 28,3 | 98,2 / 76,3 / 78,6 / 24,0 |
+| rasgos_gboost | 98,3 / 51,5 / 55,5 / 37,3 | 99,3 / 77,1 / 77,3 / 23,1 |
+| tfidf_logreg | 99,4 / 45,4 / 42,5 / 26,2 | 99,7 / 69,1 / 69,1 / 21,9 |
+| hibrido_logreg | 98,1 / 47,2 / 50,8 / 28,3 | 98,2 / 76,5 / 78,5 / 23,4 |
+| **transformer** (`roberta-base`) | 71,4 / 60,6 / **59,7** / 41,0 | 89,3 / 84,7 / **84,9** / 57,4 |
 
-El intervalo de confianza del 95 % de `rasgos_gboost` en test es de 52,8 a 58,8 % de exactitud y de 75,6 a 81,3 de QWK. El transformer (`roberta-base` con 6 de 12 capas congeladas) se entrena en el notebook con la T4; sus cifras salen al correrlo.
+**Modelo final: el transformer**, con 6 de 12 capas congeladas. Resultados en test, con intervalo de confianza del 95 % por remuestreo de textos:
 
-**Limitación principal.** En textos de aprendices el rendimiento cae mucho: en FCE de test, QWK 16,8, y en el test externo ICLE, QWK 19,4, con tendencia a sobreestimar el nivel. Los modelos aprenden sobre todo de los textos de lectura nivelados, que son la mayoría de los datos.
+| Métrica | Test | IC 95 % |
+|---|---|---|
+| Exactitud | 59,7 | 56,6 – 62,7 |
+| Exactitud ±1 nivel | 96,0 | 94,8 – 97,1 |
+| F1 macro | 61,2 | 57,8 – 64,4 |
+| QWK ×100 | 84,9 | 82,9 – 86,8 |
+
+**Frente a la línea base de rasgos** (la meta de la propuesta): el transformer supera a `rasgos_gboost` en QWK de test por +7,6 puntos (IC 95 %: +5,1 a +10,1), una diferencia que no se explica por el azar.
+
+**Entrenamiento del transformer** (Kaggle, T4): 43,1 M de 124,7 M parámetros entrenables, unos 45 s por época y 227 s en total.
+
+| Época | Pérdida train | Pérdida validation | Exactitud validation | QWK validation ×100 |
+|---|---|---|---|---|
+| 1 | 1,536 | 1,087 | 51,7 | 80,8 |
+| 2 | 1,066 | 1,151 | 50,8 | 78,5 |
+| **3** | 0,923 | **0,981** | **60,6** | **84,7** |
+| 4 | 0,779 | 1,091 | 58,4 | 83,1 |
+| 5 | 0,643 | 1,204 | 57,0 | 83,4 |
+
+A partir de la época 3 la pérdida de train sigue bajando y la de validation sube: el modelo empieza a memorizar. El early stopping (paciencia 2) paró en la época 5 y se conservó el modelo de la época 3. Ya en la época 1 el QWK de validation (80,8) superaba al mejor de los rasgos (77,1). El test (84,9) coincide con el QWK de validation (84,7), así que elegir la mejor época sobre validation no infló la cifra de test.
+
+**Lectura de los resultados**
+- **Sobreajuste.** Los modelos clásicos memorizan (cerca de 98–99 % en train contra 42–55 % en test). El transformer no: 71 % en train contra 60 % en validation y test, gracias al congelamiento parcial, el weight decay y el early stopping.
+- **Test externo (ICLE, ensayos de aprendices de otra fuente).** Es la cifra más cercana al uso real y la más baja: exactitud 41,0 %, 89,1 % con ±1 nivel, QWK 57,4. Aun así, el transformer más que duplica el QWK de los rasgos (23,1). El F1 macro de ICLE (36,1) está deprimido porque esa fuente no tiene A1 y casi no tiene A2.
+- **Dónde falla.** En el test normal la mayoría de los errores caen en el nivel vecino (96 % está a ±1). Los textos de aprendices siguen siendo más difíciles que los textos de lectura nivelados, que son la mayoría de los datos de entrenamiento.
+- **Reproducibilidad.** `rasgos_gboost` dio cifras algo distintas en CPU local y en Kaggle (otra versión de scikit-learn y otros hiperparámetros elegidos), así que sus números varían unos puntos entre máquinas.
 
 ## Cómo integrarse
 

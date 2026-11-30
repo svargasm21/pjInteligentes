@@ -1,0 +1,188 @@
+{
+  "modelo_final": "transformer",
+  "linea_base_rasgos": "rasgos_gboost",
+  "particion": {
+    "train": 5762,
+    "validation": 942,
+    "test": 977,
+    "test_externo": 488
+  },
+  "limpieza": {
+    "filas_iniciales": 8316,
+    "filas_validas": 8316,
+    "textos_en_conflicto": 2,
+    "filas_en_conflicto": 4,
+    "filas_duplicadas_eliminadas": 143,
+    "filas_finales": 8169
+  },
+  "metricas_pct": {
+    "mayoritaria|train": {
+      "exactitud": 27.28,
+      "exactitud_adyacente": 74.25,
+      "f1_macro": 7.14,
+      "qwk": 0.0,
+      "n": 5762
+    },
+    "mayoritaria|validation": {
+      "exactitud": 23.35,
+      "exactitud_adyacente": 71.13,
+      "f1_macro": 6.31,
+      "qwk": 0.0,
+      "n": 942
+    },
+    "mayoritaria|test": {
+      "exactitud": 23.64,
+      "exactitud_adyacente": 69.7,
+      "f1_macro": 6.37,
+      "qwk": 0.0,
+      "n": 977
+    },
+    "mayoritaria|test_externo": {
+      "exactitud": 23.36,
+      "exactitud_adyacente": 68.24,
+      "f1_macro": 7.57,
+      "qwk": 0.0,
+      "n": 488
+    },
+    "rasgos_logreg|train": {
+      "exactitud": 41.27,
+      "exactitud_adyacente": 84.1,
+      "f1_macro": 43.21,
+      "qwk": 67.98,
+      "n": 5762
+    },
+    "rasgos_logreg|validation": {
+      "exactitud": 39.6,
+      "exactitud_adyacente": 85.67,
+      "f1_macro": 41.74,
+      "qwk": 73.91,
+      "n": 942
+    },
+    "rasgos_logreg|test": {
+      "exactitud": 40.74,
+      "exactitud_adyacente": 84.95,
+      "f1_macro": 42.82,
+      "qwk": 73.33,
+      "n": 977
+    },
+    "rasgos_logreg|test_externo": {
+      "exactitud": 20.49,
+      "exactitud_adyacente": 67.21,
+      "f1_macro": 15.81,
+      "qwk": 15.3,
+      "n": 488
+    },
+    "rasgos_gboost|train": {
+      "exactitud": 98.25,
+      "exactitud_adyacente": 99.81,
+      "f1_macro": 98.77,
+      "qwk": 99.28,
+      "n": 5762
+    },
+    "rasgos_gboost|validation": {
+      "exactitud": 51.49,
+      "exactitud_adyacente": 90.55,
+      "f1_macro": 54.86,
+      "qwk": 77.12,
+      "n": 942
+    },
+    "rasgos_gboost|test": {
+      "exactitud": 55.48,
+      "exactitud_adyacente": 90.07,
+      "f1_macro": 57.84,
+      "qwk": 77.28,
+      "n": 977
+    },
+    "rasgos_gboost|test_externo": {
+      "exactitud": 37.3,
+      "exactitud_adyacente": 81.15,
+      "f1_macro": 25.16,
+      "qwk": 23.06,
+      "n": 488
+    },
+    "tfidf_logreg|train": {
+      "exactitud": 99.39,
+      "exactitud_adyacente": 99.84,
+      "f1_macro": 99.49,
+      "qwk": 99.67,
+      "n": 5762
+    },
+    "tfidf_logreg|validation": {
+      "exactitud": 45.44,
+      "exactitud_adyacente": 85.35,
+      "f1_macro": 48.09,
+      "qwk": 69.08,
+      "n": 942
+    },
+    "tfidf_logreg|test": {
+      "exactitud": 42.48,
+      "exactitud_adyacente": 85.06,
+      "f1_macro": 44.8,
+      "qwk": 69.07,
+      "n": 977
+    },
+    "tfidf_logreg|test_externo": {
+      "exactitud": 26.23,
+      "exactitud_adyacente": 67.62,
+      "f1_macro": 17.65,
+      "qwk": 21.94,
+      "n": 488
+    },
+    "hibrido_logreg|train": {
+      "exactitud": 98.11,
+      "exactitud_adyacente": 98.99,
+      "f1_macro": 98.13,
+      "qwk": 98.17,
+      "n": 5762
+    },
+    "hibrido_logreg|validation": {
+      "exactitud": 47.24,
+      "exactitud_adyacente": 89.49,
+      "f1_macro": 49.71,
+      "qwk": 76.45,
+      "n": 942
+    },
+    "hibrido_logreg|test": {
+      "exactitud": 50.77,
+      "exactitud_adyacente": 90.28,
+      "f1_macro": 53.89,
+      "qwk": 78.5,
+      "n": 977
+    },
+    "hibrido_logreg|test_externo": {
+      "exactitud": 28.28,
+      "exactitud_adyacente": 76.23,
+      "f1_macro": 22.44,
+      "qwk": 23.44,
+      "n": 488
+    },
+    "transformer|train": {
+      "exactitud": 71.35,
+      "exactitud_adyacente": 98.14,
+      "f1_macro": 74.64,
+      "qwk": 89.33,
+      "n": 5762
+    },
+    "transformer|validation": {
+      "exactitud": 60.62,
+      "exactitud_adyacente": 95.54,
+      "f1_macro": 61.88,
+      "qwk": 84.65,
+      "n": 942
+    },
+    "transformer|test": {
+      "exactitud": 59.67,
+      "exactitud_adyacente": 96.01,
+      "f1_macro": 61.22,
+      "qwk": 84.89,
+      "n": 977
+    },
+    "transformer|test_externo": {
+      "exactitud": 40.98,
+      "exactitud_adyacente": 89.14,
+      "f1_macro": 36.14,
+      "qwk": 57.44,
+      "n": 488
+    }
+  }
+}

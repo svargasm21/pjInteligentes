@@ -31,3 +31,7 @@ _fce-released-dataset-*/
 
 # Secretos
 .env
+
+# Modelos descargados de Kaggle (pesos pesados; se guardan fuera de git)
+modelos/
+resultados/*.zip
