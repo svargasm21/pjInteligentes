@@ -110,7 +110,11 @@ class QwenLocal:
                 bnb_4bit_use_double_quant=True,
             )
         else:
-            kwargs["torch_dtype"] = torch.float16
+            # transformers >= 4.56 usa `dtype`; las versiones anteriores, `torch_dtype`.
+            import transformers
+
+            mayor, menor = (int(x) for x in transformers.__version__.split(".")[:2])
+            kwargs["dtype" if (mayor, menor) >= (4, 56) else "torch_dtype"] = torch.float16
         self.tokenizer = AutoTokenizer.from_pretrained(self.nombre)
         self.modelo = AutoModelForCausalLM.from_pretrained(self.nombre, **kwargs)
         self.modelo.eval()

@@ -34,6 +34,7 @@ voz = [
 ]
 dev = [
     "pytest>=8",
+    "matplotlib>=3.7",
 ]
 
 [tool.setuptools.packages.find]

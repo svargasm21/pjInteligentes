@@ -17,8 +17,11 @@ src/gapwise/
   debilidades/      categorias.py (mapeo FCE y ERRANT), fce.py (perfiles desde FCE)
   ejercicios/       llm.py, prompts.py, generador.py, verificar.py, calificar.py
   nivel/            estimador.py (interfaz EstimadorNivel y estimador provisional)
+                    datos.py (limpieza y partición sin fugas), metricas.py (métricas en %)
+                    clasico.py (líneas base), transformer.py (ajuste fino en T4)
   voz/              fluidez.py
 notebooks/          ejercicios_llm.ipynb (Kaggle o Colab con T4)
+                    clasificador_nivel.ipynb (clasificador de nivel: Train / Validation / Test)
 tests/              pruebas en CPU con un LLM falso
 ```
 
@@ -59,6 +62,31 @@ generica = gen.generar(perfiles[0], modo="generico")   # línea base
 print(practica.model_dump_json(indent=2))
 print(calificar(practica.ejercicios[0], "went"))
 ```
+
+## Clasificador de nivel
+
+`notebooks/clasificador_nivel.ipynb` termina el clasificador de `Gapwise/ProyectoFinal.ipynb`. Usa el mismo CSV y reporta cada modelo en Train, Validation, Test y un test externo, en %.
+
+**Partición sin fugas** (`nivel/datos.py`):
+- Se eliminan 143 textos duplicados y se descartan las 4 filas de 2 textos con niveles en conflicto: quedan 8.169 textos.
+- FCE se parte por candidato con la partición oficial del corpus (dev hace de validation).
+- ICLE queda completo como test externo.
+- El resto se parte 70/15/15 estratificado por fuente y nivel.
+- Resultado: train 5.762 (70,5 %), validation 942 (11,5 %), test 977 (12,0 %), test externo 488 (6,0 %).
+
+**Resultados de las líneas base**, medidos en CPU. Los hiperparámetros se eligen por QWK en validation:
+
+| Modelo | Exactitud % (Train / Val / Test / ICLE) | QWK ×100 (Train / Val / Test / ICLE) |
+|---|---|---|
+| mayoritaria | 27,3 / 23,4 / 23,6 / 23,4 | 0 / 0 / 0 / 0 |
+| rasgos_logreg | 41,3 / 39,6 / 40,7 / 20,5 | 68,0 / 73,9 / 73,3 / 15,3 |
+| **rasgos_gboost** | 88,4 / 51,5 / **55,7** / 31,1 | 94,1 / 77,3 / **78,6** / 19,4 |
+| tfidf_logreg | 99,4 / 45,1 / 42,4 / 26,4 | 99,6 / 68,8 / 68,9 / 22,6 |
+| hibrido_logreg | 98,1 / 47,1 / 50,9 / 28,3 | 98,2 / 76,3 / 78,6 / 24,0 |
+
+El intervalo de confianza del 95 % de `rasgos_gboost` en test es de 52,8 a 58,8 % de exactitud y de 75,6 a 81,3 de QWK. El transformer (`roberta-base` con 6 de 12 capas congeladas) se entrena en el notebook con la T4; sus cifras salen al correrlo.
+
+**Limitación principal.** En textos de aprendices el rendimiento cae mucho: en FCE de test, QWK 16,8, y en el test externo ICLE, QWK 19,4, con tendencia a sobreestimar el nivel. Los modelos aprenden sobre todo de los textos de lectura nivelados, que son la mayoría de los datos.
 
 ## Cómo integrarse
 
