@@ -85,3 +85,31 @@ def test_entrenar_guardar_cargar(tiny, tmp_path):
 
     ok, valor, _ = verificar_nivel(est2, "short text number 3", "A1", tolerancia=5)
     assert ok and 0 <= valor <= 5
+
+
+def test_multilingue_guarda_y_recupera_idiomas(tiny, tmp_path):
+    import json
+
+    import pandas as pd
+
+    textos = [f"texto corto {i}" for i in range(20)] + [f"ein deutscher Satz mit mehr Wörtern {i}" for i in range(20)]
+    df = pd.DataFrame({
+        "text": textos,
+        "cefr_level_clean": ["A1"] * 20 + ["B2"] * 20,
+        "lang": ["es"] * 20 + ["de"] * 20,
+        "split": (["train"] * 14 + ["validation"] * 3 + ["test"] * 3) * 2,
+    })
+    cfg = tr.config_multilingue(modelo_base=tiny, max_len=32, batch=8, epocas=1, capas_congeladas=1, fp16=False)
+    assert cfg.lr == 2e-5
+    est, _ = tr.entrenar_o_cargar(df, tmp_path / "multi", cfg, log=lambda *_: None)
+    assert est.idiomas == ["de", "es"]
+    assert json.loads((tmp_path / "multi" / tr.ARCHIVO_CONFIG).read_text(encoding="utf-8"))["idiomas"] == ["de", "es"]
+    cargado = tr.EstimadorTransformer.cargar(tmp_path / "multi")
+    assert cargado.idiomas == ["de", "es"]
+
+    from gapwise.nivel.clasificar import clasificar_multilingue
+
+    with pytest.raises(ValueError):  # entrenado sin inglés: rechaza un texto en inglés
+        clasificar_multilingue(cargado, "I went to the park with my friends and we played football.")
+    r = clasificar_multilingue(cargado, "Ayer fui al parque con mis amigos y jugamos al fútbol.")
+    assert r["idioma"] == "es" and r["nivel"] in ("A1", "A2", "B1", "B2", "C1", "C2")

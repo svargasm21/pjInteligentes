@@ -97,15 +97,22 @@ class ResultadoModelo:
     segundos: float = 0.0
 
 
-def _xy(df: pd.DataFrame, split: str):
+def _xy(df: pd.DataFrame, split: str, columnas=None):
     parte = df[df["split"] == split]
-    return parte[COLUMNAS_X], niveles_a_indices(parte["cefr_level_clean"])
+    return parte[columnas or COLUMNAS_X], niveles_a_indices(parte["cefr_level_clean"])
 
 
-def entrenar_modelo(df: pd.DataFrame, nombre: str, splits=SPLITS) -> ResultadoModelo:
-    constructor, rejilla = MODELOS[nombre]
-    X_tr, y_tr = _xy(df, "train")
-    X_va, y_va = _xy(df, "validation")
+def entrenar_modelo(
+    df: pd.DataFrame, nombre: str, splits=SPLITS, modelos=None, columnas=None
+) -> ResultadoModelo:
+    """Entrena un modelo con train, elige hiperparámetros por QWK en validation y mide todas las particiones.
+
+    `modelos` y `columnas` permiten reutilizar el mismo procedimiento con otro catálogo (el multilingüe);
+    por defecto se usan los del inglés.
+    """
+    constructor, rejilla = (modelos or MODELOS)[nombre]
+    X_tr, y_tr = _xy(df, "train", columnas)
+    X_va, y_va = _xy(df, "validation", columnas)
     inicio = time.time()
     mejor, mejor_qwk, busqueda = None, -np.inf, []
     for params in rejilla:
@@ -117,7 +124,7 @@ def entrenar_modelo(df: pd.DataFrame, nombre: str, splits=SPLITS) -> ResultadoMo
             mejor, mejor_qwk, mejor_params = modelo, q, params
     res = ResultadoModelo(nombre, mejor_params, mejor, busqueda=busqueda)
     for split in splits:
-        X, y = _xy(df, split)
+        X, y = _xy(df, split, columnas)
         if len(y) == 0:
             continue
         p = mejor.predict(X)
@@ -127,10 +134,12 @@ def entrenar_modelo(df: pd.DataFrame, nombre: str, splits=SPLITS) -> ResultadoMo
     return res
 
 
-def entrenar_lineas_base(df: pd.DataFrame, nombres=None, verbose: bool = True) -> dict[str, ResultadoModelo]:
+def entrenar_lineas_base(
+    df: pd.DataFrame, nombres=None, verbose: bool = True, modelos=None, columnas=None
+) -> dict[str, ResultadoModelo]:
     resultados = {}
-    for nombre in nombres or MODELOS:
-        r = entrenar_modelo(df, nombre)
+    for nombre in nombres or (modelos or MODELOS):
+        r = entrenar_modelo(df, nombre, modelos=modelos, columnas=columnas)
         resultados[nombre] = r
         if verbose:
             print(f"{nombre:16s} {r.segundos:6.1f} s  params={r.params}  "

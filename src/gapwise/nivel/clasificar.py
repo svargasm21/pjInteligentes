@@ -29,7 +29,7 @@ def clasificar_texto(estimador, texto: str, umbral_vecino: float = 0.15) -> dict
     probs = np.asarray(estimador.probabilidades([texto])[0], dtype=float)
     orden = int(probs.argmax())
     vecinos = [NIVELES[i] for i in (orden - 1, orden + 1) if 0 <= i < len(NIVELES) and probs[i] >= umbral_vecino]
-    n_palabras = len(re.findall(r"[A-Za-z']+", texto))
+    n_palabras = len(re.findall(r"[^\W\d_]+(?:['’][^\W\d_]+)?", texto))  # cuenta bien "está", "größer"
 
     avisos = []
     if n_palabras < PALABRAS_MIN_CONFIABLE:
@@ -52,8 +52,68 @@ def clasificar_texto(estimador, texto: str, umbral_vecino: float = 0.15) -> dict
     }
 
 
+# Niveles que tuvo cada idioma en el entrenamiento multilingüe (ver multi_datos.resumen_idioma_nivel).
+# Italiano solo tiene 2 textos B2 y ninguno C1/C2; español y portugués no tienen C2.
+NIVELES_ENTRENADOS: dict[str, tuple[str, ...]] = {
+    "en": ("A1", "A2", "B1", "B2", "C1", "C2"),
+    "es": ("A1", "A2", "B1", "B2", "C1"),
+    "de": ("A1", "A2", "B1", "B2", "C1", "C2"),
+    "fr": ("A1", "A2", "B1", "B2", "C1", "C2"),
+    "pt": ("A1", "A2", "B1", "B2", "C1"),
+    "it": ("A1", "A2", "B1"),
+}
+POCOS_DATOS = {"pt": 481, "it": 806}  # textos de entrenamiento + validación + test
+
+
+def clasificar_multilingue(estimador, texto: str, idioma: str | None = None, umbral_vecino: float = 0.15) -> dict:
+    """Como `clasificar_texto`, pero normaliza el texto y maneja el idioma.
+
+    - `idioma`: código ("es"), nombre ("Español"), o None/"auto" para detectarlo.
+    - Si el modelo declara sus idiomas (`estimador.idiomas`) y el texto está en otro, lanza ValueError:
+      un modelo que no vio un idioma da un nivel sin sentido.
+    """
+    from gapwise.idiomas import NOMBRES, detectar_idioma, validar_idioma
+    from gapwise.nivel.multi_datos import normalizar_texto
+
+    texto_n = normalizar_texto(texto)
+    elegido = validar_idioma(idioma)
+    detectado, confianza = detectar_idioma(texto_n)
+    avisos = []
+    if elegido and detectado and detectado != elegido and confianza >= 0.6:
+        avisos.append(f"Elegiste {NOMBRES[elegido]}, pero el texto parece estar en {NOMBRES[detectado]}.")
+    if not elegido and not detectado:
+        avisos.append("No pude reconocer el idioma del texto (es muy corto o no es un idioma soportado).")
+    final = elegido or detectado
+
+    soportados = getattr(estimador, "idiomas", None)
+    if soportados and final and final not in soportados:
+        raise ValueError(
+            f"Este modelo se entrenó con {', '.join(NOMBRES.get(i, i) for i in soportados)}; "
+            f"no puede estimar el nivel de un texto en {NOMBRES.get(final, final)}."
+        )
+
+    r = clasificar_texto(estimador, texto_n, umbral_vecino)
+    if final in NIVELES_ENTRENADOS:
+        faltan = [n for n in NIVELES if n not in NIVELES_ENTRENADOS[final]]
+        if faltan:
+            avisos.append(
+                f"En {NOMBRES[final].lower()} el entrenamiento no tuvo textos de nivel {', '.join(faltan)}: "
+                f"un texto de ese nivel saldrá como {NIVELES_ENTRENADOS[final][-1]} o con poca seguridad."
+            )
+    if final in POCOS_DATOS:
+        avisos.append(f"En {NOMBRES[final].lower()} hay pocos datos ({POCOS_DATOS[final]} textos): el resultado es orientativo.")
+    r.update({"idioma": final, "idioma_detectado": detectado, "confianza_idioma": round(confianza, 3)})
+    r["avisos"] = avisos + r["avisos"]
+    return r
+
+
 def formatear(resultado: dict) -> str:
-    lineas = [f"Nivel más probable: {resultado['nivel']}"]
+    lineas = []
+    if resultado.get("idioma"):
+        from gapwise.idiomas import NOMBRES
+
+        lineas.append(f"Idioma: {NOMBRES.get(resultado['idioma'], resultado['idioma'])}")
+    lineas.append(f"Nivel más probable: {resultado['nivel']}")
     if resultado["vecinos"]:
         lineas.append(f"También plausible: {', '.join(resultado['vecinos'])}")
     lineas.append(f"({resultado['palabras']} palabras)")
@@ -69,10 +129,11 @@ def formatear(resultado: dict) -> str:
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description="Clasifica el nivel MCER (A1-C2) de un texto en inglés.")
+    ap = argparse.ArgumentParser(description="Clasifica el nivel MCER (A1-C2) de un texto.")
     ap.add_argument("texto", nargs="?", help="el texto; si se omite, se usa --archivo o la entrada estándar")
     ap.add_argument("--archivo", help="archivo de texto (UTF-8) con el texto a clasificar")
     ap.add_argument("--modelo", default="modelos/clasificador_nivel", help="carpeta del modelo descargado de Kaggle")
+    ap.add_argument("--idioma", default="auto", help="en, es, de, fr, pt, it o auto (detectar)")
     args = ap.parse_args(argv)
 
     if args.archivo:
@@ -85,7 +146,11 @@ def main(argv: list[str] | None = None) -> int:
     from gapwise.nivel.transformer import EstimadorTransformer
 
     estimador = EstimadorTransformer.cargar(args.modelo)
-    print(formatear(clasificar_texto(estimador, texto)))
+    try:
+        print(formatear(clasificar_multilingue(estimador, texto, idioma=args.idioma)))
+    except ValueError as e:
+        print(f"Error: {e}")
+        return 1
     return 0
 
 

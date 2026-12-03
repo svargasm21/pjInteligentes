@@ -1,11 +1,19 @@
 # gapwise-codigo
 
-Código de Gapwise para dos piezas del proyecto:
+Código de Gapwise:
 
-1. **Generador de práctica con LLM.** Recibe el nivel, las debilidades y frases reales del usuario y produce ejercicios de completar y de corregir, con la clave verificada.
-2. **Voz.** Medidas de fluidez (pausas largas, palabras por minuto, muletillas) a partir de una transcripción con tiempos por palabra. La transcripción con Whisper está pendiente (Tasks 12 y 13).
+1. **Clasificador de nivel MCER (A1–C2)** en inglés (`roberta-base`, ya entrenado) y en 6 idiomas: inglés, español, alemán, francés, portugués e italiano (`xlm-roberta-base`, pendiente de entrenar en la T4).
+2. **Voz con Whisper.** Detecta el idioma hablado entre los 6, transcribe con tiempos por palabra, mide pausas, velocidad y muletillas, y soporta cambiar de idioma en una misma grabación.
+3. **Generador de práctica con LLM.** Recibe el nivel, las debilidades y frases reales del usuario y produce ejercicios de completar y de corregir, con la clave verificada.
+4. **Demo web** con Gradio para escribir o hablar.
 
-El plan completo está en `../PLAN_LLM_Y_VOZ.md`.
+**Documentación completa** (decisiones, métricas, resultados, relación con el curso y preguntas de jurado): `DOCUMENTACION_PROYECTO.md`. El plan original está en `../PLAN_LLM_Y_VOZ.md`.
+
+| Notebook | Qué hace |
+|---|---|
+| `notebooks/gapwise_multilingue.ipynb` | Todo en uno: datos de 6 idiomas, líneas base, XLM-R, resultados por idioma, Whisper y demo |
+| `notebooks/clasificador_nivel.ipynb` | Clasificador del inglés |
+| `notebooks/ejercicios_llm.ipynb` | Generador de ejercicios con Qwen3-8B |
 
 ## Estructura
 
@@ -16,13 +24,15 @@ src/gapwise/
   nlp.py            spaCy y ERRANT cargados una sola vez
   debilidades/      categorias.py (mapeo FCE y ERRANT), fce.py (perfiles desde FCE)
   ejercicios/       llm.py, prompts.py, generador.py, verificar.py, calificar.py
+  idiomas.py        idiomas soportados, detección del idioma de un texto, muletillas por idioma
+  demo.py           demo web con Gradio
   nivel/            estimador.py (interfaz EstimadorNivel y estimador provisional)
                     datos.py (limpieza y partición sin fugas), metricas.py (métricas en %)
                     clasico.py (líneas base), transformer.py (ajuste fino en T4)
-  voz/              fluidez.py
-notebooks/          ejercicios_llm.ipynb (Kaggle o Colab con T4)
-                    clasificador_nivel.ipynb (clasificador de nivel: Train / Validation / Test)
-tests/              pruebas en CPU con un LLM falso
+                    multi_datos.py, multi_clasico.py (6 idiomas), clasificar.py (texto propio)
+  voz/              transcribir.py (Whisper), fluidez.py
+notebooks/          gapwise_multilingue.ipynb, clasificador_nivel.ipynb, ejercicios_llm.ipynb
+tests/              pruebas en CPU con modelos falsos o diminutos
 ```
 
 ## Instalación local (CPU)
@@ -113,6 +123,38 @@ A partir de la época 3 la pérdida de train sigue bajando y la de validation su
 - **Test externo (ICLE, ensayos de aprendices de otra fuente).** Es la cifra más cercana al uso real y la más baja: exactitud 41,0 %, 89,1 % con ±1 nivel, QWK 57,4. Aun así, el transformer más que duplica el QWK de los rasgos (23,1). El F1 macro de ICLE (36,1) está deprimido porque esa fuente no tiene A1 y casi no tiene A2.
 - **Dónde falla.** En el test normal la mayoría de los errores caen en el nivel vecino (96 % está a ±1). Los textos de aprendices siguen siendo más difíciles que los textos de lectura nivelados, que son la mayoría de los datos de entrenamiento.
 - **Reproducibilidad.** `rasgos_gboost` dio cifras algo distintas en CPU local y en Kaggle (otra versión de scikit-learn y otros hiperparámetros elegidos), así que sus números varían unos puntos entre máquinas.
+
+## Seis idiomas y voz
+
+`notebooks/gapwise_multilingue.ipynb` hace todo en un solo notebook. Datos: el CSV del inglés más UniversalCEFR (se descarga solo). Detalle de fuentes y decisiones en `DOCUMENTACION_PROYECTO.md`, secciones 3 y 7.
+
+**Líneas base en 6 idiomas** (CPU local, QWK ×100, Train / Validation / Test / Test externo):
+
+| Modelo | QWK | Exactitud % en test |
+|---|---|---|
+| mayoritaria | 0 / 0 / 0 / 0 | 26,8 |
+| caracteres + Naïve Bayes | 46,1 / 46,9 / 42,4 / 19,3 | 43,6 |
+| rasgos + regresión logística | 64,7 / 64,4 / 66,9 / 29,0 | 39,7 |
+| rasgos + KNN | 99,9 / 70,5 / 72,3 / 31,7 | 51,9 |
+| rasgos + gradient boosting | 76,7 / 69,6 / 73,2 / 32,0 | 50,7 |
+| **caracteres + regresión logística** | 95,7 / 79,8 / **82,1** / 31,5 | **65,6** |
+
+El transformer XLM-R se entrena al correr el notebook en Kaggle. El español sale muy alto en test (95,6) por las consignas de CAES; ver la sección 6.2 de la documentación.
+
+**Clasificar en cualquier idioma desde la terminal:**
+
+```powershell
+.venv\Scripts\python.exe -m gapwise.nivel.clasificar --modelo modelos/clasificador_multilingue --idioma auto "Ayer fui al parque con mis amigos."
+```
+
+**Voz desde Python:**
+
+```python
+from gapwise.voz.transcribir import TranscriptorWhisper, analizar_audio
+tr = TranscriptorWhisper("large-v3")          # en CPU: TranscriptorWhisper("small")
+r = analizar_audio(tr, "grabacion.m4a", idioma="auto", modo_mixto=True, borrar_audio=True)
+r["transcripcion"].texto, r["idioma"], r["fluidez"]
+```
 
 ## Cómo integrarse
 

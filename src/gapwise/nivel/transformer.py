@@ -52,6 +52,19 @@ class ConfigTransformer:
     semilla: int = 42
 
 
+def config_multilingue(**cambios) -> ConfigTransformer:
+    """Configuración para el clasificador multilingüe (en, es, de, fr, pt, it).
+
+    `xlm-roberta-base` (278 M parámetros, 192 M de ellos en los embeddings de su vocabulario de 250.000
+    piezas) se preentrenó con 100 idiomas. Tiene la misma arquitectura que roberta-base, así que se ajusta
+    igual: embeddings y 6 de 12 capas congeladas (quedan ~43 M parámetros entrenables). XLM-R es algo más
+    sensible a la tasa de aprendizaje en float16, por eso se usa un lr un poco menor (2e-5 en vez de 3e-5).
+    """
+    base = dict(modelo_base="xlm-roberta-base", lr=2e-5, lr_cabeza=1e-4, epocas=6, paciencia=2, batch=16)
+    base.update(cambios)
+    return ConfigTransformer(**base)
+
+
 @dataclass
 class Historial:
     epocas: list[dict] = field(default_factory=list)
@@ -146,6 +159,7 @@ class EstimadorTransformer:
         self.device = device or ("cuda" if torch.cuda.is_available() else "cpu")
         self.modelo.to(self.device)
         self.nombre = nombre or f"transformer-{getattr(modelo.config, '_name_or_path', 'modelo')}"
+        self.idiomas: list[str] | None = None  # idiomas con que se entrenó (lo usa clasificar_multilingue)
 
     def probabilidades(self, textos: Sequence[str]) -> np.ndarray:
         import torch
@@ -187,7 +201,9 @@ class EstimadorTransformer:
         datos = json.loads((carpeta / ARCHIVO_CONFIG).read_text(encoding="utf-8"))
         modelo = AutoModelForSequenceClassification.from_pretrained(carpeta)
         tokenizer = AutoTokenizer.from_pretrained(carpeta)
-        return cls(modelo, tokenizer, datos["max_len"], datos["batch_eval"], device, datos.get("nombre"))
+        est = cls(modelo, tokenizer, datos["max_len"], datos["batch_eval"], device, datos.get("nombre"))
+        est.idiomas = datos.get("idiomas")  # None en modelos viejos (solo inglés, sin declarar)
+        return est
 
 
 # ------------------------------------------------------------- entrenamiento
@@ -342,7 +358,11 @@ def entrenar_o_cargar(
         va["text"].tolist(), niveles_a_indices(va["cefr_level_clean"]),
         cfg, log,
     )
-    est.guardar(carpeta, {"config": asdict(cfg), "historial": asdict(hist)})
+    extra = {"config": asdict(cfg), "historial": asdict(hist)}
+    if "lang" in df:
+        est.idiomas = sorted(df["lang"].dropna().unique().tolist())
+        extra["idiomas"] = est.idiomas
+    est.guardar(carpeta, extra)
     return est, hist
 
 

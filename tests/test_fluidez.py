@@ -48,3 +48,17 @@ def test_umbral_configurable():
     t = transcripcion([("a", 0, 0.1, False), ("b", 0.4, 0.5, False)])  # hueco 0.3
     assert medir_fluidez(t, umbral=0.25).pausas_largas == 1
     assert medir_fluidez(t).pausas_largas == 0
+
+
+def test_muletillas_segun_idioma_de_la_transcripcion():
+    items = [("Also", 0.0, 0.3, False), ("äh", 0.4, 0.6, False), ("um", 0.7, 0.9, False), ("acht", 1.0, 1.3, False)]
+    palabras = [Palabra(texto=t, inicio=a, fin=b) for t, a, b, _ in items]
+    de = medir_fluidez(Transcripcion(texto="", palabras=palabras, idioma="de"))
+    assert de.muletillas == 1  # "äh" sí; "um" en alemán es una preposición ("um 8 Uhr")
+    en = medir_fluidez(Transcripcion(texto="", palabras=palabras, idioma="en"))
+    assert en.muletillas == 1  # "um" sí; "äh" no es inglés
+
+
+def test_idioma_por_palabra_tiene_prioridad():
+    palabras = [Palabra(texto="euh", inicio=0, fin=0.2, idioma="fr"), Palabra(texto="hello", inicio=0.3, fin=0.6)]
+    assert medir_fluidez(Transcripcion(texto="", palabras=palabras, idioma="en")).muletillas == 1

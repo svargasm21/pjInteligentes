@@ -1,29 +1,29 @@
-"""Medidas de fluidez a partir de una transcripcion con tiempos por palabra.
+"""Medidas de fluidez a partir de una transcripción con tiempos por palabra.
 
-- Tiempo de habla: del inicio de la primera palabra al final de la ultima.
+- Tiempo de habla: del inicio de la primera palabra al final de la última.
 - Pausa larga: hueco > umbral (0,5 s por defecto) entre dos palabras seguidas. No se
-  cuentan los silencios antes de la primera palabra ni despues de la ultima.
+  cuentan los silencios antes de la primera palabra ni después de la última.
 - Palabras por minuto: sin contar muletillas.
-- Muletilla: la marca el motor o es um, uh, er, erm, hmm, mm (y variantes). "like" no
-  se cuenta porque es ambiguo.
+- Muletilla: la marca el motor o es un sonido de duda del idioma de esa palabra (ver
+  `gapwise.idiomas.MULETILLAS`: um/uh en inglés, eh/ehm en español, äh/ähm en alemán, euh en
+  francés, hum/ahn en portugués, ehm en italiano). Palabras ambiguas como "like" o "este" no
+  se cuentan.
 """
 
 from __future__ import annotations
 
-import re
-
 from gapwise.contratos import MedidasFluidez, Palabra, Transcripcion
+from gapwise.idiomas import MULETILLAS as MULETILLAS_POR_IDIOMA
+from gapwise.idiomas import es_muletilla_texto, normalizar_palabra
 
-MULETILLAS = {"um", "umm", "uh", "uhh", "uhm", "er", "erm", "err", "hmm", "hm", "mm", "mmm", "ah", "eh"}
-_LIMPIAR = re.compile(r"[^a-z']")
+# Compatibilidad con el código anterior, que solo manejaba inglés.
+MULETILLAS = set(MULETILLAS_POR_IDIOMA["en"])
+
+__all__ = ["MULETILLAS", "es_muletilla", "huecos", "medir_fluidez", "normalizar_palabra"]
 
 
-def normalizar_palabra(texto: str) -> str:
-    return _LIMPIAR.sub("", texto.lower().strip().strip("[]"))
-
-
-def es_muletilla(p: Palabra) -> bool:
-    return p.es_muletilla or normalizar_palabra(p.texto) in MULETILLAS
+def es_muletilla(p: Palabra, idioma: str | None = None) -> bool:
+    return p.es_muletilla or es_muletilla_texto(p.texto, p.idioma or idioma)
 
 
 def huecos(palabras: list[Palabra]) -> list[float]:
@@ -40,7 +40,7 @@ def medir_fluidez(transcripcion: Transcripcion, umbral: float = 0.5) -> MedidasF
             pausas_largas_por_minuto=0.0, pausa_media_s=0.0, palabras_por_minuto=0.0, umbral_pausa_s=umbral,
         )
     tiempo = max(palabras[-1].fin - palabras[0].inicio, 0.0)
-    n_muletillas = sum(es_muletilla(p) for p in palabras)
+    n_muletillas = sum(es_muletilla(p, transcripcion.idioma) for p in palabras)
     n_palabras = len(palabras) - n_muletillas
     largas = [h for h in huecos(palabras) if h > umbral]
     minutos = tiempo / 60 if tiempo > 0 else 0.0

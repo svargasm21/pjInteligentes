@@ -123,12 +123,26 @@ class Palabra(_Base):
     fin: float = Field(ge=0)
     es_muletilla: bool = False
     probabilidad: float | None = None
+    idioma: str | None = None  # idioma del segmento al que pertenece (modo mixto)
+
+
+class Segmento(_Base):
+    """Un tramo de habla continuo según Whisper, con el idioma detectado en ese tramo."""
+
+    texto: str
+    inicio: float = Field(ge=0)
+    fin: float = Field(ge=0)
+    idioma: str | None = None
+    prob_idioma: float | None = None
 
 
 class Transcripcion(_Base):
     texto: str
     palabras: list[Palabra] = Field(default_factory=list)
     idioma: str = "en"
+    prob_idioma: float | None = None
+    probabilidades_idioma: dict[str, float] = Field(default_factory=dict)
+    segmentos: list[Segmento] = Field(default_factory=list)
     duracion_audio: float | None = None
     motor: str = "desconocido"
 
