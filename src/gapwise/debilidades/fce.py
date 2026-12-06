@@ -25,6 +25,7 @@ from typing import Iterable, Iterator
 from gapwise import NIVELES
 from gapwise.contratos import Debilidad, Evidencia, PerfilDebilidades
 from gapwise.debilidades.categorias import CATEGORIAS, EXCLUIDAS_POR_DEFECTO, categoria_fce
+from gapwise.debilidades.evidencias import Edit as BaseEdit
 from gapwise.entorno import ruta_datos
 
 CARPETA_FCE = "_fce-released-dataset-1.1"
@@ -32,11 +33,8 @@ _PALABRA = re.compile(r"[A-Za-z]+(?:'[A-Za-z]+)?")
 
 
 @dataclass(frozen=True)
-class Edit:
-    inicio: int
-    fin: int
-    correccion: str | None
-    tipo: str
+class Edit(BaseEdit):
+    """Editor de ediciones que extiende la edición base y añade el mapeo FCE."""
 
     @property
     def categoria(self) -> str | None:

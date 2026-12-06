@@ -4,7 +4,7 @@ Código de Gapwise:
 
 1. **Clasificador de nivel MCER (A1–C2)** en inglés (`roberta-base`, ya entrenado) y en 6 idiomas: inglés, español, alemán, francés, portugués e italiano (`xlm-roberta-base`, pendiente de entrenar en la T4).
 2. **Voz con Whisper.** Detecta el idioma hablado entre los 6, transcribe con tiempos por palabra, mide pausas, velocidad y muletillas, y soporta cambiar de idioma en una misma grabación.
-3. **Generador de práctica con LLM.** Recibe el nivel, las debilidades y frases reales del usuario y produce ejercicios de completar y de corregir, con la clave verificada.
+3. **Generador de práctica con LLM.** Recibe el nivel, las debilidades (provenientes del **diagnóstico gramatical LLM + ERRANT** sobre el texto del estudiante, o desde las anotaciones de FCE si no está disponible) y frases reales del usuario y produce ejercicios de completar y de corregir, con la clave verificada.
 4. **Demo web** con Gradio para escribir o hablar.
 
 **Documentación completa** (decisiones, métricas, resultados, relación con el curso y preguntas de jurado): `DOCUMENTACION_PROYECTO.md`. El plan original está en `../PLAN_LLM_Y_VOZ.md`.
@@ -22,8 +22,10 @@ src/gapwise/
   entorno.py        secreto, describir_gpu, carpeta_del_proyecto, ruta_datos, ruta_cache
   contratos.py      modelos pydantic compartidos (perfil, ejercicio, práctica, voz)
   nlp.py            spaCy y ERRANT cargados una sola vez
-  debilidades/      categorias.py (mapeo FCE y ERRANT), fce.py (perfiles desde FCE)
+  debilidades/      categorias.py (mapeo FCE y ERRANT), fce.py (perfiles desde FCE), diagnostico.py (diagnóstico LLM + ERRANT)
   ejercicios/       llm.py, prompts.py, generador.py, verificar.py, calificar.py
+  app_servicio.py   lógica pura de análisis, diagnóstico, práctica y calificación
+  app.py            interfaz web con Gradio (4 pestañas: entrada, diagnóstico, práctica, resumen)
   idiomas.py        idiomas soportados, detección del idioma de un texto, muletillas por idioma
   demo.py           demo web con Gradio
   nivel/            estimador.py (interfaz EstimadorNivel y estimador provisional)
@@ -159,7 +161,7 @@ r["transcripcion"].texto, r["idioma"], r["fluidez"]
 ## Cómo integrarse
 
 - **Clasificador de nivel.** Cualquier objeto con `nombre` y `probabilidades(textos) -> np.ndarray (n, 6)` con columnas A1..C2 sirve como `estimador`. El actual (`EstimadorTfidf`) es provisional: TF-IDF + regresión logística sobre el CSV consolidado.
-- **Diagnóstico gramatical.** El generador solo necesita un `PerfilDebilidades` (ver `contratos.py`). Hoy los perfiles salen de las anotaciones humanas de FCE; un diagnosticador con LLM + ERRANT tendría que producir el mismo contrato.
+- **Diagnóstico gramatical.** El generador necesita un `PerfilDebilidades` (ver `contratos.py`). **Ahora el diagnóstico está implementado** en `src/gapwise/debilidades/diagnostico.py`: integra LLM + ERRANT para producir el perfil a partir del texto del estudiante. El diagnosticador cumple el contrato `PerfilDebilidades` y alimenta automáticamente al generador de ejercicios cuando está disponible. Hoy los perfiles pueden salir tanto de las anotaciones humanas de FCE como del diagnóstico automático LLM.
 - **App.** `Practica`, `Ejercicio` y `Resultado` se serializan a JSON con `.model_dump_json()`.
 
 ## Datos y licencias

@@ -27,9 +27,9 @@ si habló, detecta sus debilidades y genera ejercicios dirigidos a ellas.
 | Líneas base clásicas en 6 idiomas | Entrenadas y evaluadas (CPU) | mismo notebook |
 | Voz con Whisper: idioma, palabras con tiempos, fluidez | Código listo; probado con voz sintética en español e inglés | mismo notebook |
 | Generador de ejercicios con LLM (Qwen3-8B) | Código y pruebas listos; no hay resultados de una corrida en GPU | `notebooks/ejercicios_llm.ipynb` |
-| Demo web (Gradio) | Código listo y probado sin interfaz | `src/gapwise/demo.py` |
-| Diagnóstico gramatical de un texto nuevo (LLM + ERRANT) | No construido; hoy las debilidades salen de las anotaciones de FCE | — |
-| App web final, UMAP, prueba piloto con compañeros | No construidos | — |
+| Demo web (Gradio) | Código listo y probado; interfaz básica implementada en `app.py` | `src/gapwise/demo.py` |
+| Diagnóstico gramatical de un texto nuevo (LLM + ERRANT) | Construido: módulo `src/gapwise/debilidades/diagnostico.py` integra LLM + ERRANT para producir `PerfilDebilidades`; pruebas con textos reales en inglés | `src/gapwise/debilidades/diagnostico.py` |
+| App web final, UMAP, prueba piloto con compañeros | Parcial: `app_servicio.py` y `app.py` implementan lógica de análisis, diagnóstico, práctica y calificación; UMAP y piloto pendientes de desarrollo completo | `src/gapwise/app_servicio.py`, `src/gapwise/app.py` |
 
 **Cifra principal (inglés, test).** El transformer logra **QWK 84,9** (intervalo del 95 %: 82,9 a 86,8),
 **59,7 % de exactitud** y **96,0 % de aciertos con a lo sumo un nivel de diferencia**. Supera a la mejor línea base
@@ -373,7 +373,7 @@ mano.
 
 - **Modelo:** `Qwen3-8B` cuantizado a 4 bits (unos 5,5 GB), en la T4, solo con prompts y sin ajuste fino. Licencia
   Apache 2.0.
-- **Entrada:** nivel, debilidades (por ahora sacadas de los errores anotados por humanos en FCE) y frases reales del
+- **Entrada:** nivel, debilidades (provenientes del **diagnóstico gramatical LLM + ERRANT** sobre el texto del estudiante, o desde las anotaciones de FCE si no está disponible) y frases reales del estudiante.
   estudiante. **Salida:** ejercicios de completar y de corregir, en JSON, con su clave.
 - **Verificación automática de cada ejercicio** (el LLM puede equivocarse):
   - completar: un solo hueco, la respuesta no aparece en el enunciado, y la categoría gramatical de la respuesta
@@ -385,6 +385,7 @@ mano.
 - Un ejercicio por debilidad usa una **frase real del estudiante**, con la corrección humana como clave.
 - **Calificación:** acepta mayúsculas, apóstrofos y contracciones equivalentes, y explica en español qué falta.
 - **Estado:** código y 100+ pruebas con un LLM falso. No hay todavía una corrida medida en GPU (calidad de los
+ejercicios, tiempo por práctica). La revisión humana de 100 ejercicios que pide la propuesta está pendiente. El diagnóstico (módulo `src/gapwise/debilidades/diagnostico.py`) puede prover las debilidades automáticamente cuando está disponible, integrándose con el generador de ejercicios.
   ejercicios, tiempo por práctica). La revisión humana de 100 ejercicios que pide la propuesta está pendiente.
 
 ---
