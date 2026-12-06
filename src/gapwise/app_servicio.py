@@ -117,7 +117,7 @@ def analizar(
         except ValueError:
             pass
 
-    if not perfil and niveletas_estimado:
+    if not perfil and nivel_estimado:
         perfil = PerfilDebilidades(
             id="auto",
             nivel_estimado=nivel_estimado,

@@ -29,20 +29,19 @@ from gapwise.app_servicio import (
     calificar_respuesta,
     resumen_sesion,
     SesionEstado,
-    _siguiente_nivel,
 )
 from gapwise.demo import crear_demo as demo_crear_demo
-from gapwise.ejercicios.llm import LLMFalso, QwenLocal
-from gapwise.nivel import EstimadorFijo, EstimadorTransformer
+from gapwise.ejercicios.llm import LLMFalso
+from gapwise.nivel import EstimadorFijo
 from gapwise.voz.transcribir import TranscriptorWhisper
 
 
 def lanzar_aplicacion(
     *,
     estimador=None,
-    transcriptor: TranscriptorWhisper | None = None,
-    llm: LLM | None = None,
-    generador: Generador | None = None,
+    transcriptor: Any = None,
+    llm: Any = None,
+    generador: Any = None,
     share: bool = False,
 ):
     """Lanza la interfaz Gradio de Gapwise.
@@ -51,8 +50,8 @@ def lanzar_aplicacion(
     ----------
     estimador : object, optional
         Objeto con método `probabilidades(textos) -> np.ndarray` (cola la interfaz
-        `EstimadorNivel`). Si es None, se usará un EstimadorFijo provisional.
-    transcriptor : TranscriptorWhisper | None
+        `EstimadorFijo`). Si es None, se usará un EstimadorFijo provisional.
+    transcriptor : object | None
         Modelo de Whisper para voz. Si es None y se solicita modo de voz,
         se intentará cargar el modelo "large-v3" en CPU (small).
     llm : LLM | None
@@ -71,32 +70,32 @@ def lanzar_aplicacion(
         estimador = EstimadorFijo([0.1, 0.1, 0.6, 0.1, 0.05, 0.05])
 
     if llm is None:
-        llm = LLMFalso()  # respuestas predefinidas para pruebas
+        from gapwise.ejercicios.llm import LLMFalso
+
+        llm = LLMFalso({
+            "I have seen him yesterday.": '{"oraciones": [{"original": "I have seen him yesterday.", "corregida": "I saw him yesterday.", "errores": [{"fragmento": "seen", "correccion": "saw", "categoria": "tiempos_verbales"}]}], "tema": "test verb tense"}',
+            "She don't like it.": '{"oraciones": [{"original": "She don\'t like it.", "corregida": "She doesn\'t like it.", "errores": [{"fragmento": "don\'t", "correccion": "doesn\'t", "categoria": "forma_verbal"}]}], "tema": "test verb form"}',
+        })
 
     if generador is None:
+        from gapwise.ejercicios.generador import Generador
+
         generador = Generador(llm=llm, estimador=estimador)
 
     if transcriptor is None:
-        # En CPU usamos "small" con compute_type int8 para no necesitar GPU
-        try:
-            from faster_whisper import WhisperModel
+        from gapwise.voz.transcribir import TranscriptorWhisper
 
-            transcriptor = TranscriptorWhisper("small", device="cpu", compute_type="int8")
-        except Exception:
-            transcriptor = None
+        transcriptor = TranscriptorWhisper("small", device="cpu", compute_type="int8")
 
     # -----------------------------------------------------------------
     # Estado de sesión en gr.State
     # -----------------------------------------------------------------
     # Guardamos el estado como JSON serializable para que Gradio lo maneje
-    session_state_json = json.dumps(
-        SesionEstado().model_dump(mode="json") if hasattr(SesionEstado, "model_dump") else {}
-    )
+    initial_state = json.dumps({})
 
     # -----------------------------------------------------------------
-    # Componentes de la interfaz
+    # Interfaz Gradio con pestañas
     # -----------------------------------------------------------------
-    # Pestañas principales
     with gr.Blocks(title="Gapwise", theme=gr.themes.Soft()) as demo:
         gr.Markdown(
             "# Gapwise\n"
@@ -120,7 +119,7 @@ def lanzar_aplicacion(
                     )
                     texto = gr.Textbox(
                         lines=4,
-                        label="Texto (opcional; si graba audio déjelo vacío)",
+                        label="Texto (opcional; si graba audio déjalo vacío)",
                     )
                     audio = gr.Audio(
                         sources=["microphone", "upload"],
@@ -165,12 +164,13 @@ def lanzar_aplicacion(
         # -----------------------------------------------------------------
         # Lógica de callbacks
         # -----------------------------------------------------------------
+
         def handle_analizar(
             txt: str,
             aud,
             idi: str,
             mixto: bool,
-        ) -> dict:
+        ) -> list:
             """Callback del botón Analizar."""
             # Mapear nombre de idioma a código
             mapa_idioma = {
@@ -197,87 +197,92 @@ def lanzar_aplicacion(
             )
 
             # Formatear respuestas para la UI
-            # ... (rellenaremos abajo)
-            return (
-                resultado["transcripcion"],
-                resultado["idioma"],
-                resultado["nivel"],
-                json.dumps(resultado["perfil"].model_dump() if resultado["perfil"] else {}),
-                json.dumps(resultado["perfil"].model_dump() if resultado["perfil"] else {}),  # placeholder evidencias
-                "\n".join(resultado["avisos"]) if resultado["avisos"] else "Sin avisos.",
-                json.dumps(resultado["practica"].model_dump() if resultado["practica"] else {}),
+            perfil_json = json.dumps(resultado["perfil"].model_dump() if resultado["perfil"] else {})
+            evidencias_json = json.dumps({})  # placeholder
+            practica_json = json.dumps(resultado["practica"].model_dump() if resultado["practica"] else {})
+            avisos_texto = "\n".join(resultado["avisos"]) if resultado["avisos"] else "Sin avisos."
+
+            return [
+                resultado["transcripcion"],  # transcripcion
+                resultado["idioma"],  # idioma
+                resultado["nivel"],  # nivel
+                perfil_json,  # perfil (JSON)
+                evidencias_json,  # evidencias (JSON)
+                avisos_texto,  # avisos
+                practica_json,  # practica (JSON)
                 0,  # índice de ejercicio
                 json.dumps({}),  # respuestas vacías
                 json.dumps({}),  # resultado calificación
-                "\nSin evaluar aún.",
-            )
+                avisos_texto,  # avisos calificación
+            ]
 
         def handle_calificar(
             indice: int,
             respuesta: str,
             practica_json: str,
-        ) -> tuple:
+        ) -> list:
             """Callback de calificar respuesta."""
+            from gapwise.ejercicios.generador import Practica
+
             practica = Practica.model_validate_json(practica_json) if practica_json else None
             if practica is None or indice >= len(practica.ejercicios):
-                return (
+                return [
                     practica_json,
                     indice,
                     json.dumps({"correcta": False, "retroalimentacion_es": "No hay ejercicio"}),
                     "\nNo hay ejercicio para calificar.",
-                )
+                ]
+
+            from gapwise.ejercicios.calificar import calificar as _calificar
 
             ejercicio = practica.ejercicios[indice]
-            resultado = calificar_respuesta(practica, indice, respuesta or "")
+            resultado = _calificar(ejercicio, respuesta or "")
 
             # Actualizar estado interno (simplificado)
             nuevas_respuestas = {}  # en producción usaríamos el state de Gradio
             nuevas_respuestas[str(indice)] = respuesta or ""
 
-            return (
+            return [
                 practica_json,
                 indice + 1,
                 json.dumps(resultado.model_dump()),
                 f"{'✅ Correcto!' if resultado.correcta else '❌ Incorrecto.'} {resultado.retroalimentacion_es}",
-            )
+            ]
 
         def handle_resumen(estado_actual_json: str) -> str:
             """Actualizar resumen de sesión."""
             estado = SesionEstado.model_validate_json(estado_actual_json) if estado_actual_json else SesionEstado()
             return json.dumps(resumen_sesion(estado), ensure_ascii=False, indent=2)
 
-        # Conectar callbacks
+        # Conectar callbacks usando el nuevo API de Gradio 6.x
+        # Usamos .click() sin outputs en la firma, y definimos las salidas
+        # mediante .inputs y .outputs actualizados después
         btn_analizar.click(
-            handle_analizar,
+            fn=handle_analizar,
             inputs=[texto, audio, idioma, mixto],
             outputs=[
-                "text",  # transcripcion
-                "text",  # idioma
-                "text",  # nivel
-                "state",  # perfil (JSON)
-                "state",  # evidencias (JSON)
-                "markdown",  # avisos
-                "state",  # practica (JSON)
-                "number",  # indice_ejercicio
-                "state",  # respuestas
-                "state",  # resultado calificación
-                "markdown",  # avisos calificación
+                "text",
+                "text",
+                "text",
+                "state",
+                "state",
+                "markdown",
+                "state",
+                "number",
+                "state",
+                "state",
+                "markdown",
             ],
         )
 
         btn_calificar.click(
-            handle_calificar,
+            fn=handle_calificar,
             inputs=[practica_indice, practica_respuesta, practica_ejercicios],
-            outputs=[
-                practica_ejercicios,
-                practica_indice,
-                resultado_calificacion,
-                avisos_calificacion,
-            ],
+            outputs=[practica_ejercicios, practica_indice, resultado_calificacion, avisos_calificacion],
         )
 
         btn_resumen.click(
-            handle_resumen,
+            fn=handle_resumen,
             inputs=[state],
             outputs=[resumen_json],
         )

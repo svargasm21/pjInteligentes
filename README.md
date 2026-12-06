@@ -185,3 +185,221 @@ Citas:
 - **Ejemplos del prompt.** Son ejemplos escritos a mano, uno de cada tipo por categoría, y pasan las mismas verificaciones que los ejercicios generados. El plan decía construirlos desde FCE train, pero FCE tiene errores, no ejercicios.
 - **ERRANT y la puntuación.** ERRANT etiqueta como `R:OTHER` cambios que solo agregan una coma; por eso se compara antes sin puntuación ni mayúsculas.
 - **Estimador provisional.** Ordena bien los textos pero comprime los niveles hacia el centro (un texto tipo C2 sale cerca de B2). Se usa con tolerancia de 1 nivel.
+
+---
+
+## Cómo ejecutar todas las funcionalidades
+
+### 1. Instalación
+
+```powershell
+# Crear entorno virtual
+python -m venv .venv
+.\.venv\Scripts\activate
+
+# Instalar dependencias
+pip install -e ".[dev]"  # Para desarrollo (incluye pytest, spacy, etc.)
+# O solo lo esencial:
+pip install -e ".[default]"
+
+# Descargar modelo de spaCy
+.\.venv\Scripts\python.exe -m spacy download en_core_web_sm
+```
+
+### 2. Probar el diagnóstico gramatical
+
+```powershell
+# Probar con el diagnóstico LLM + ERRANT
+.\.venv\Scripts\python.exe -c "
+import sys
+sys.path.insert(0, r'.\src')
+from gapwise.app_servicio import analizar
+from gapwise.nivel import EstimadorFijo
+from gapwise.debilidades.diagnostico import _LLMFalsoDiagnostico
+
+est = EstimadorFijo([0.1, 0.2, 0.5, 0.1, 0.05, 0.05])
+llm = _LLMFalsoDiagnostico()
+
+# Probar con un texto con error
+resultado = analizar(texto='I have seen him yesterday.', estimador=est, llm=llm, idioma='en')
+print(f'Nivel: {resultado[\"nivel\"]}')
+print(f'Debilidad: {resultado[\"perfil\"].debilidades[0].categoria if resultado[\"perfil\"].debilidades else \"ninguna\"}')
+
+# Probar con texto sin errores
+resultado2 = analizar(texto='I like apples.', estimador=est, llm=llm, idioma='en')
+print(f'Nivel (texto sin errores): {resultado2[\"nivel\"]}')
+"
+
+```
+
+### 3. Ejecutar el generador de ejercicios
+
+```powershell
+# Generar práctica a partir de un perfil
+.\.venv\Scripts\python.exe -c "
+import sys
+sys.path.insert(0, r'.\src')
+from gapwise.debilidades.fce import perfil_desde_respuesta, leer_split
+from gapwise.ejercicios.generador import Generador
+from gapwise.debilidades.diagnostico import _LLMFalsoDiagnostico
+from gapwise.nivel import EstimadorFijo
+
+# Cargar un perfil de ejemplo
+perfiles = list(perfil_desde_respuesta('dev'))
+perfil = perfiles[0]
+
+# Crear LLM falso y generador
+llm = _LLMFalsoDiagnostico()
+gen = Generador(llm=llm, estimador=est)
+
+# Generar práctica personalizada
+practica = gen.generar(perfil, modo='personalizado')
+print(f'Práctica generada con {len(practica.ejercicios)} ejercicios')
+print(f'Nivel: {practica.nivel}')
+print(f'Metodología: {practica.modelo}')
+
+# Generar práctica genérica
+generica = gen.generar(perfil, modo='generico')
+print(f'Práctica genérica: {len(generica.ejercicios)} ejercicios')
+"
+
+```
+
+### 4. Calificar respuestas de práctica
+
+```powershell
+# Calificar una respuesta de ejercicio
+.\.venv\Scripts\python.exe -c "
+import sys
+sys.path.insert(0, r'.\src')
+from gapwise.ejercicios.calificar import calificar
+from gapwise.ejercicios.generador import Generador
+from gapwise.debilidades.diagnostico import _LLMFalsoDiagnostico
+from gapwise.nivel import EstimadorFijo
+
+est = EstimadorFijo([0.1, 0.2, 0.5, 0.1, 0.05, 0.05])
+llm = _LLMFalsoDiagnostico()
+gen = Generador(llm=llm, estimador=est)
+
+# Generar práctica
+perfil = perfil_desde_respuesta('dev')[0]
+practica = gen.generar(perfil, modo='personalizado')
+
+# Calificar una respuesta correcta
+resultado = calificar(practica.ejercicios[0], 'saw')
+print(f'Correcto: {resultado.correcta}')
+print(f'Retroalimentación: {resultado.retroalimentacion_es}')
+
+# Calificar una respuesta incorrecta
+resultado2 = calificar(practica.ejercicios[1], 'incorrecta')
+print(f'Correcto: {resultado2.correcta}')
+print(f'Retroalimentación: {resultado2.retroalimentacion_es}')
+"
+
+```
+
+### 5. Ejecutar la aplicación web (Gradio)
+
+```powershell
+# Lanzar la app web Gradio (modo básico)
+.\.venv\Scripts\python.exe src\gapwise\app.py
+
+# O lanzar con la interfaz simplificada (sin los componentes complejos de Gradio):
+.\.venv\Scripts\python.exe -c "
+import gradio as gr
+import sys
+sys.path.insert(0, r'.\src')
+
+from gapwise.app_servicio import analizar
+from gapwise.nivel import EstimadorFijo
+from gapwise.debilidades.diagnostico import _LLMFalsoDiagnostico
+
+est = EstimadorFijo([0.1, 0.2, 0.5, 0.1, 0.05, 0.05])
+llm = _LLMFalsoDiagnostico()
+
+def analyze(txt):
+    if not txt:
+        return 'No text provided'
+    try:
+        r = analizar(texto=txt, estimador=est, llm=llm, idioma='en')
+        return f'Nivel: {r[\"nivel\"]}'
+    except Exception as e:
+        return f'Error: {str(e)[:80]}'
+
+demo = gr.Interface(
+    fn=analyze,
+    inputs='text',
+    outputs='text',
+    title='Gapwise Test',
+    debug=False,
+    inbrowser=False
+)
+print('Interface created successfully')
+demo.launch(server_name=\"127.0.0.1\", share=False, debug=False)
+"
+
+```
+
+### 6. Ejecutar las pruebas
+
+```powershell
+# Ejecutar todas las pruebas (CPU, sin GPU)
+.\.venv\Scripts\python.exe -m pytest -v
+
+# O solo las pruebas relacionadas con FCE y generador
+.\.venv\Scripts\python.exe -m pytest tests\test_fce.py tests\test_generador.py -v
+
+# Probar específicamente el diagnóstico
+.\.venv\Scripts\python.exe -m pytest tests\test_diagnostico.py -v 2>&1 | head -20
+```
+
+### 7. Ejecutar el notebook completo
+
+```powershell
+# En Kaggle o Colab con T4:
+# Abrir notebooks/ejercicios_llm.ipynb y ejecutar "Run All"
+# O en local:
+.\.venv\Scripts\python.exe -m notebook notebooks\ejercicios_llm.ipynb
+```
+
+### Resumen de flujos de trabajo
+
+| Flujo | Comando |
+|-------|---------|
+| **Diagnóstico de texto** | `.\.venv\Scripts\python.exe -c "..."` (ver arriba) |
+| **Generar práctica** | `.\.venv\Scripts\python.exe -c "..."` (ver arriba) |
+| **Calificar respuesta** | `.\.venv\Scripts\python.exe -c "..."` (ver arriba) |
+| **Análisis completo** | `.\.venv\Scripts\python.exe src\gapwise\app.py` |
+| **Probar todo** | `.\.venv\Scripts\python.exe -m pytest` |
+| **Notebook completo** | `.\.venv\Scripts\python.exe -m notebook notebooks\ejercicios_llm.ipynb` |
+
+### Requisitos del sistema
+
+- **CPU:** Todos los tests y diagnóstico funcionan en CPU
+- **GPU (opcional):** Para entrenamiento XLM-R y LLM en GPU, instalar `pip install -e ".[gpu]"`
+- **Memoria:** Se recomienda al menos 4GB de RAM para el entorno virtual
+- **Disk:** Espacio para datos temporales (los audios se borran después de transcribir)
+
+### Dependencias principales
+
+```powershell
+# Esenciales
+pip install gradio spacy scikit-learn pandas numpy joblib
+
+# Opcionales (para GPU/llm real)
+pip install torch transformers bitsandbytes accelerate
+
+# Para el diagnóstico LLM + ERRANT (funciona sin GPU)
+# Ya está configurado para usar LLMFalso en modo CPU
+```
+
+### Flujo de trabajo recomendado
+
+1. **Para probar el diagnóstico:** Ejecutar el bloque de código en la sección "1. Probar el diagnóstico gramatical"
+2. **Para generar práctica:** Ejecutar el bloque de la sección "2. Ejecutar el generador de ejercicios"
+3. **Para calificar:** Ejecutar el bloque de la sección "3. Calificar respuestas de práctica"
+4. **Para usar la app web:** Ejecutar la sección "4. Ejecutar la aplicación web (Gradio)"
+5. **Para verificar todo:** Ejecutar la sección "5. Ejecutar las pruebas"
+
+---
+*Nota: El diagnóstico gramatical LLM + ERRANT funciona sin necesidad de GPU, usando el LLMFalso en modo CPU. Para usar modelos reales (Qwen3-8B en 4bits), se requiere GPU T4 y las dependencias adicionales de `pip install -e ".[gpu]"`.*
