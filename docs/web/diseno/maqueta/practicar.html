@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Practicar · Gapwise (maqueta)</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body data-estados="configurar:Sin elegir|elegidas:2 temas|maximo:3 temas (tope)|generica:Genérica|generando:Generando|resultado:Ejercicios|desarrollo:Modo desarrollo|sin-ejercicios:Sin ejercicios|error:Error|motor-apagado:Motor apagado"
+      data-nota="Practicar: tres pasos numerados (tipo, temas, nivel). Al generar, la configuración se pliega en un resumen y aparecen las tarjetas de ejercicio con su marcador de progreso.">
+<div class="marco"><div class="app">
+
+  <a class="solo-lector" href="#contenido">Saltar al contenido</a>
+  <header class="cabecera">
+    <a class="marca" href="inicio.html" aria-label="Gapwise, inicio"><svg aria-hidden="true"><use href="#logo"/></svg>gapwise</a>
+    <nav class="nav-principal" aria-label="Principal"><ul>
+      <li><a href="inicio.html"><svg class="icono" aria-hidden="true"><use href="#i-casa"/></svg>Inicio</a></li>
+      <li><a href="texto.html"><svg class="icono" aria-hidden="true"><use href="#i-texto"/></svg>Texto</a></li>
+      <li><a href="voz.html"><svg class="icono" aria-hidden="true"><use href="#i-micro"/></svg>Voz</a></li>
+      <li><a href="practicar.html" aria-current="page"><svg class="icono" aria-hidden="true"><use href="#i-diana"/></svg>Practicar</a></li>
+      <li><a href="acerca.html"><svg class="icono" aria-hidden="true"><use href="#i-info"/></svg>Acerca de</a></li>
+    </ul></nav>
+    <div class="cabecera-fin">
+      <a class="motor-pildora" href="inicio.html#apagado" data-si="motor-apagado"><span class="punto punto-apagado" aria-hidden="true"></span><span class="texto-largo">Motor de IA apagado</span><span class="texto-corto">Apagado</span></a>
+      <a class="motor-pildora" href="inicio.html#listo" data-no="motor-apagado"><span class="punto punto-listo" aria-hidden="true"></span><span class="texto-largo">Motor de IA listo</span><span class="texto-corto">Listo</span></a>
+      <button class="boton boton-fantasma boton-icono" type="button" aria-label="Salir"><svg class="icono" aria-hidden="true"><use href="#i-salir"/></svg></button>
+    </div>
+  </header>
+
+  <p class="franja-aviso" role="note"><svg class="icono" aria-hidden="true"><use href="#i-escudo"/></svg><span>Es una estimación del nivel del texto, no certifica el nivel de una persona. El audio se borra después de transcribirlo.</span></p>
+
+  <main class="contenido" id="contenido" tabindex="-1">
+    <div class="encabezado">
+      <span class="sobretitulo">Práctica en inglés</span>
+      <h1>Practicar por tema</h1>
+      <p>Elige los temas que te cuestan y genera ejercicios de inglés con corrección al momento. Es práctica por tema elegido: no se basa en tus errores reales.</p>
+    </div>
+
+    <!-- ===== Configuración (desplegada) ===== -->
+    <section class="tarjeta pasos-practica" data-no="generando resultado desarrollo sin-ejercicios" aria-label="Configurar la práctica">
+      <div>
+        <h2 class="paso-titulo">Tipo de práctica</h2>
+        <fieldset class="segmentado segmentado-dos">
+          <legend class="solo-lector">Tipo de práctica</legend>
+          <label data-no="generica"><input type="radio" name="modo" checked>Por temas elegidos</label>
+          <label data-si="generica"><input type="radio" name="modo">Por temas elegidos</label>
+          <label data-no="generica"><input type="radio" name="modo2">Genérica para mi nivel</label>
+          <label data-si="generica"><input type="radio" name="modo2" checked>Genérica para mi nivel</label>
+        </fieldset>
+      </div>
+
+      <div data-no="generica">
+        <div class="fila entre" style="margin-bottom:var(--espacio-3)">
+          <h2 class="paso-titulo" style="margin:0">Temas (de 1 a 3)</h2>
+          <div class="cupo" role="status">
+            <span class="cupo-puntos" aria-hidden="true">
+              <i data-si="elegidas maximo motor-apagado error" class="lleno"></i><i data-si="configurar generica"></i>
+              <i data-si="elegidas maximo motor-apagado error" class="lleno"></i><i data-si="configurar generica"></i>
+              <i data-si="maximo" class="lleno"></i><i data-no="maximo"></i>
+            </span>
+            <span data-si="configurar">0 de 3</span><span data-si="elegidas motor-apagado error">2 de 3 elegidos</span><span data-si="maximo">3 de 3 · máximo</span>
+          </div>
+        </div>
+        <fieldset class="debilidades">
+          <legend class="solo-lector">Temas a practicar (elige de 1 a 3)</legend>
+          <label class="debilidad"><input type="checkbox" data-no="configurar"  checked><input type="checkbox" data-si="configurar" hidden><span class="nombre">Tiempo verbal</span><span class="desc">Uso del tiempo verbal correcto (pasado, presente, futuro, perfectos)</span></label>
+          <label class="debilidad"><input type="checkbox" data-si="maximo" disabled><input type="checkbox" data-no="maximo"><span class="nombre">Forma del verbo</span><span class="desc">Forma del verbo (infinitivo, -ing, participio, verbos irregulares)</span></label>
+          <label class="debilidad"><input type="checkbox" data-si="maximo" disabled><input type="checkbox" data-no="maximo"><span class="nombre">Concordancia</span><span class="desc">Concordancia sujeto-verbo y singular/plural</span></label>
+          <label class="debilidad"><input type="checkbox" data-si="maximo" checked><input type="checkbox" data-no="maximo"><span class="nombre">Artículo o determinante</span><span class="desc">Uso de artículos y determinantes (a, an, the, this, some…)</span></label>
+          <label class="debilidad"><input type="checkbox" data-no="configurar" checked><input type="checkbox" data-si="configurar"><span class="nombre">Preposición</span><span class="desc">Elección de la preposición correcta (in, on, at, for, to…)</span></label>
+          <label class="debilidad"><input type="checkbox" data-si="maximo" disabled><input type="checkbox" data-no="maximo"><span class="nombre">Elección de palabra</span><span class="desc">Elección de la palabra adecuada y expresiones idiomáticas</span></label>
+          <label class="debilidad"><input type="checkbox" data-si="maximo" disabled><input type="checkbox" data-no="maximo"><span class="nombre">Orden de las palabras</span><span class="desc">Orden de las palabras en la oración</span></label>
+          <label class="debilidad"><input type="checkbox" data-si="maximo" disabled><input type="checkbox" data-no="maximo"><span class="nombre">Ortografía</span><span class="desc">Ortografía</span><span class="etiqueta-peq etiqueta-aviso">Desaconsejada</span></label>
+          <label class="debilidad"><input type="checkbox" data-si="maximo" disabled><input type="checkbox" data-no="maximo"><span class="nombre">Puntuación</span><span class="desc">Puntuación</span><span class="etiqueta-peq etiqueta-aviso">Desaconsejada</span></label>
+        </fieldset>
+        <p class="ayuda" data-si="maximo" style="margin-top:8px">Ya elegiste 3. Quita uno para cambiarlo por otro.</p>
+      </div>
+
+      <div data-si="generica" class="alerta alerta-info">
+        <svg class="icono" aria-hidden="true"><use href="#i-chispa"/></svg>
+        <div><strong>Práctica genérica</strong>Ejercicios variados para tu nivel sobre los errores más frecuentes de los estudiantes. No necesitas elegir temas.</div>
+      </div>
+
+      <div>
+        <h2 class="paso-titulo">Nivel de los ejercicios</h2>
+        <fieldset class="segmentado segmentado-bloque">
+          <legend class="solo-lector">Nivel</legend>
+          <label><input type="radio" name="nivel">A1</label><label><input type="radio" name="nivel">A2</label><label><input type="radio" name="nivel">B1</label><label><input type="radio" name="nivel" checked>B2</label><label><input type="radio" name="nivel">C1</label><label><input type="radio" name="nivel">C2</label>
+        </fieldset>
+        <p class="ayuda" style="margin-top:8px"><svg class="icono" aria-hidden="true"><use href="#i-grafico"/></svg> Usamos B2, el nivel de tu último análisis. Puedes cambiarlo.</p>
+      </div>
+
+      <div class="pila-s">
+        <button class="boton" type="button" data-si="elegidas maximo generica error" data-ir="generando"><svg class="icono" aria-hidden="true"><use href="#i-chispa"/></svg>Generar ejercicios</button>
+        <button class="boton" type="button" data-si="configurar" disabled aria-describedby="motivo-cat">Generar ejercicios</button>
+        <p id="motivo-cat" class="ayuda" data-si="configurar">Elige entre 1 y 3 temas para generar la práctica.</p>
+        <button class="boton" type="button" data-si="motor-apagado" disabled aria-describedby="motivo-prac">Generar ejercicios</button>
+        <div id="motivo-prac" class="motivo" data-si="motor-apagado"><svg class="icono" aria-hidden="true"><use href="#i-rayo"/></svg><div>El motor de IA está apagado. Tu selección se mantiene; enciéndelo para generar (tarda 1–2 minutos). <a href="inicio.html#encendiendo">Encender ahora</a></div></div>
+      </div>
+    </section>
+
+    <div data-si="error" class="alerta alerta-error" role="alert">
+      <svg class="icono" aria-hidden="true"><use href="#i-alerta"/></svg>
+      <div><strong>No pude generar los ejercicios</strong>El motor tardó demasiado en responder. Tu selección sigue arriba: prueba de nuevo o elige la práctica genérica.
+        <div class="acciones"><button class="boton boton-secundario boton-peq" type="button" data-ir="generando"><svg class="icono" aria-hidden="true"><use href="#i-repetir"/></svg>Reintentar</button></div>
+      </div>
+    </div>
+
+    <!-- ===== Configuración (plegada) ===== -->
+    <div class="tarjeta tarjeta-plana fila entre" data-si="generando resultado desarrollo sin-ejercicios" style="padding:var(--espacio-3) var(--espacio-4)">
+      <div class="fila"><span class="etiqueta-peq etiqueta-primario">Tiempo verbal</span><span class="etiqueta-peq etiqueta-primario">Preposición</span><span class="etiqueta-peq">Nivel B2</span><span class="etiqueta-peq">Por temas</span></div>
+      <button class="boton boton-fantasma boton-peq" type="button" data-ir="elegidas">Cambiar</button>
+    </div>
+
+    <!-- ===== Generando ===== -->
+    <section class="tarjeta tarjeta-protagonista pila" data-si="generando" aria-live="polite" aria-label="Generando ejercicios">
+      <div class="motor-cabeza">
+        <span class="burbuja burbuja-exito" style="width:56px;height:56px;border-radius:18px"><svg class="icono icono-l" aria-hidden="true"><use href="#i-chispa"/></svg></span>
+        <div class="pila-s" style="flex:1">
+          <p class="motor-estado"><span class="punto punto-encendiendo" aria-hidden="true"></span>Generando tus ejercicios</p>
+          <p class="suave peq" role="status">El modelo de lenguaje (Qwen3) está escribiendo ejercicios de tiempo verbal y preposición a nivel B2. Puede tardar un par de minutos.</p>
+        </div>
+        <p class="cronometro num">0:47</p>
+      </div>
+      <div class="progreso progreso-indeterminado" role="progressbar" aria-label="Generando ejercicios"><span></span></div>
+      <div class="pila-s" aria-hidden="true">
+        <span class="esqueleto esq-linea" style="height:84px;border-radius:var(--radio-l)"></span>
+        <span class="esqueleto esq-linea" style="height:84px;border-radius:var(--radio-l);opacity:.7"></span>
+        <span class="esqueleto esq-linea" style="height:84px;border-radius:var(--radio-l);opacity:.4"></span>
+      </div>
+    </section>
+
+    <!-- ===== Resultado ===== -->
+    <section class="pila" data-si="resultado desarrollo sin-ejercicios" aria-labelledby="ej-titulo">
+      <div class="banda-desarrollo" data-si="desarrollo" role="note">
+        <svg class="icono icono-l" aria-hidden="true"><use href="#i-llave"/></svg>
+        <div><strong>Modo desarrollo: ejercicios de ejemplo</strong>Ejercicios de ejemplo escritos a mano (modo desarrollo): no los generó el modelo de lenguaje. Modelo: <code>ejemplos-desarrollo</code>.</div>
+      </div>
+
+      <div class="fila entre">
+        <div class="pila-s">
+          <h2 id="ej-titulo">Tus ejercicios · nivel B2</h2>
+          <p class="peq suave" data-no="sin-ejercicios">4 ejercicios · tiempo verbal y preposición</p>
+        </div>
+      </div>
+
+      <div class="tarjeta marcador" data-no="sin-ejercicios" style="padding:var(--espacio-4)">
+        <span class="peq"><strong class="num">2 de 4</strong> comprobados</span>
+        <div class="progreso" role="progressbar" aria-label="Ejercicios comprobados" aria-valuemin="0" aria-valuemax="4" aria-valuenow="2"><span style="width:50%"></span></div>
+        <span class="fila peq"><span class="etiqueta-peq" style="background:var(--color-exito-fondo);color:var(--color-exito)"><svg class="icono" aria-hidden="true"><use href="#i-check"/></svg>1 correcta</span><span class="etiqueta-peq" style="background:var(--color-error-fondo);color:var(--color-error)"><svg class="icono" aria-hidden="true"><use href="#i-cruz"/></svg>1 por repasar</span></span>
+      </div>
+
+      <div class="alerta alerta-aviso" data-si="sin-ejercicios">
+        <svg class="icono" aria-hidden="true"><use href="#i-alerta"/></svg>
+        <div><strong>No se generaron ejercicios</strong>El modelo no produjo ejercicios válidos para estos temas. Prueba de nuevo, con otros temas o con la práctica genérica.
+          <div class="acciones fila"><button class="boton boton-peq" type="button" data-ir="generando">Generar de nuevo</button><button class="boton boton-secundario boton-peq" type="button" data-ir="generica">Probar la genérica</button></div>
+        </div>
+      </div>
+
+      <ol class="ejercicios" data-no="sin-ejercicios">
+        <!-- Correcta -->
+        <li class="tarjeta ejercicio ok">
+          <div class="ejercicio-cabeza"><span class="ejercicio-num">Ejercicio 1 · Completar</span><span class="etiqueta-peq etiqueta-primario">Preposición</span></div>
+          <p class="peq">Completa el hueco con la preposición correcta.</p>
+          <p class="enunciado" lang="en">I have lived in this city <span class="hueco" aria-label="hueco"></span> 2019.</p>
+          <form class="responder">
+            <div class="campo"><label for="r1">Palabra o frase que falta</label><input id="r1" class="entrada" lang="en" value="since" readonly></div>
+            <button class="boton boton-secundario" type="button" disabled>Comprobada</button>
+          </form>
+          <div class="retro retro-ok" aria-live="polite">
+            <span class="sello"><svg class="icono" aria-hidden="true"><use href="#i-check"/></svg></span>
+            <strong>¡Correcta!</strong>
+            <p>«Since» marca el punto de inicio (2019); «for» se usa con una duración, como «for five years».</p>
+          </div>
+        </li>
+        <!-- Incorrecta -->
+        <li class="tarjeta ejercicio mal">
+          <div class="ejercicio-cabeza"><span class="ejercicio-num">Ejercicio 2 · Corregir</span><span class="etiqueta-peq etiqueta-primario">Tiempo verbal</span></div>
+          <p class="peq">Corrige el error de la frase.</p>
+          <p class="enunciado" lang="en">Yesterday I have seen a great film at the cinema.</p>
+          <form class="responder">
+            <div class="campo"><label for="r2">Frase corregida</label><input id="r2" class="entrada" lang="en" value="Yesterday I have saw a great film at the cinema." readonly></div>
+            <button class="boton boton-secundario" type="button"><svg class="icono" aria-hidden="true"><use href="#i-repetir"/></svg>Intentar otra vez</button>
+          </form>
+          <div class="retro retro-mal" aria-live="polite">
+            <span class="sello"><svg class="icono" aria-hidden="true"><use href="#i-cruz"/></svg></span>
+            <strong>Incorrecta</strong>
+            <p>Con «yesterday», un momento terminado del pasado, se usa el pasado simple, no el present perfect.</p>
+            <p class="esperada">Respuesta esperada: <span lang="en">Yesterday I saw a great film at the cinema.</span></p>
+          </div>
+        </li>
+        <!-- Comprobando -->
+        <li class="tarjeta ejercicio">
+          <div class="ejercicio-cabeza"><span class="ejercicio-num">Ejercicio 3 · Completar</span><span class="etiqueta-peq etiqueta-primario">Tiempo verbal</span></div>
+          <p class="peq">Completa con la forma correcta del verbo entre paréntesis.</p>
+          <p class="enunciado" lang="en">By the time we arrived, the film <span class="hueco" aria-label="hueco"></span> (already / start).</p>
+          <form class="responder">
+            <div class="campo"><label for="r3">Palabra o frase que falta</label><input id="r3" class="entrada" lang="en" value="had already started"></div>
+            <button class="boton" type="button" aria-disabled="true"><span class="girador" aria-hidden="true"></span>Comprobando…</button>
+          </form>
+        </li>
+        <!-- Pendiente -->
+        <li class="tarjeta ejercicio">
+          <div class="ejercicio-cabeza"><span class="ejercicio-num">Ejercicio 4 · Corregir</span><span class="etiqueta-peq etiqueta-primario">Preposición</span></div>
+          <p class="peq">Corrige el error de la frase.</p>
+          <p class="enunciado" lang="en">We arrived to the airport two hours late.</p>
+          <form class="responder">
+            <div class="campo"><label for="r4">Frase corregida</label><input id="r4" class="entrada" lang="en" placeholder="Escribe la frase completa corregida" autocomplete="off"></div>
+            <button class="boton" type="button" disabled>Comprobar</button>
+          </form>
+        </li>
+      </ol>
+
+      <div class="tarjeta tarjeta-plana fila entre" data-no="sin-ejercicios">
+        <p><strong>¿Otra ronda?</strong> <span class="suave peq">Genera ejercicios nuevos con los mismos temas o cambia la selección.</span></p>
+        <div class="fila"><button class="boton" type="button" data-ir="generando"><svg class="icono" aria-hidden="true"><use href="#i-repetir"/></svg>Generar otros</button><button class="boton boton-secundario" type="button" data-ir="elegidas">Cambiar temas</button></div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="nav-inferior" aria-label="Principal"><ul>
+    <li><a href="inicio.html"><svg class="icono" aria-hidden="true"><use href="#i-casa"/></svg>Inicio</a></li>
+    <li><a href="texto.html"><svg class="icono" aria-hidden="true"><use href="#i-texto"/></svg>Texto</a></li>
+    <li><a href="voz.html"><svg class="icono" aria-hidden="true"><use href="#i-micro"/></svg>Voz</a></li>
+    <li><a href="practicar.html" aria-current="page"><svg class="icono" aria-hidden="true"><use href="#i-diana"/></svg>Practicar</a></li>
+    <li><a href="acerca.html"><svg class="icono" aria-hidden="true"><use href="#i-info"/></svg>Acerca</a></li>
+  </ul></nav>
+</div></div>
+<script src="maqueta.js"></script>
+</body>
+</html>

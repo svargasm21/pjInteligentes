@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inicio · Gapwise (maqueta)</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body data-estados="apagado:Motor apagado|encendiendo:Encendiendo (0:42)|listo:Motor listo|comprobando:Comprobando|no-disponible:Sin motor configurado|error:Sin conexión"
+      data-nota="Inicio: la tarjeta del motor es la protagonista. Pulsa «Encender motor de IA» para ver el estado siguiente.">
+<div class="marco"><div class="app">
+
+  <a class="solo-lector" href="#contenido">Saltar al contenido</a>
+  <header class="cabecera">
+    <a class="marca" href="inicio.html" aria-label="Gapwise, inicio"><svg aria-hidden="true"><use href="#logo"/></svg>gapwise</a>
+    <nav class="nav-principal" aria-label="Principal"><ul>
+      <li><a href="inicio.html" aria-current="page"><svg class="icono" aria-hidden="true"><use href="#i-casa"/></svg>Inicio</a></li>
+      <li><a href="texto.html"><svg class="icono" aria-hidden="true"><use href="#i-texto"/></svg>Texto</a></li>
+      <li><a href="voz.html"><svg class="icono" aria-hidden="true"><use href="#i-micro"/></svg>Voz</a></li>
+      <li><a href="practicar.html"><svg class="icono" aria-hidden="true"><use href="#i-diana"/></svg>Practicar</a></li>
+      <li><a href="acerca.html"><svg class="icono" aria-hidden="true"><use href="#i-info"/></svg>Acerca de</a></li>
+    </ul></nav>
+    <div class="cabecera-fin">
+      <a class="motor-pildora" href="#motor" data-si="apagado no-disponible"><span class="punto punto-apagado" aria-hidden="true"></span><span class="texto-largo">Motor de IA apagado</span><span class="texto-corto">Apagado</span></a>
+      <a class="motor-pildora" href="#motor" data-si="encendiendo"><span class="punto punto-encendiendo" aria-hidden="true"></span><span class="texto-largo">Encendiendo · 0:42</span><span class="texto-corto">0:42</span></a>
+      <a class="motor-pildora" href="#motor" data-si="listo"><span class="punto punto-listo" aria-hidden="true"></span><span class="texto-largo">Motor de IA listo</span><span class="texto-corto">Listo</span></a>
+      <a class="motor-pildora" href="#motor" data-si="comprobando error"><span class="punto" aria-hidden="true"></span><span class="texto-largo">Comprobando…</span><span class="texto-corto">…</span></a>
+      <button class="boton boton-fantasma boton-icono" type="button" aria-label="Salir"><svg class="icono" aria-hidden="true"><use href="#i-salir"/></svg></button>
+    </div>
+  </header>
+
+  <p class="franja-aviso" role="note"><svg class="icono" aria-hidden="true"><use href="#i-escudo"/></svg><span>Es una estimación del nivel del texto, no certifica el nivel de una persona. El audio se borra después de transcribirlo.</span></p>
+
+  <main class="contenido" id="contenido" tabindex="-1">
+    <div class="encabezado">
+      <span class="sobretitulo">Tu laboratorio de idiomas</span>
+      <h1>¿Qué quieres hacer hoy?</h1>
+      <p>Estima el nivel MCER de un texto o de tu voz en seis idiomas y practica en inglés los temas que te cuestan.</p>
+    </div>
+
+    <!-- ===== Tarjeta del motor ===== -->
+    <section id="motor" class="tarjeta tarjeta-protagonista motor" aria-labelledby="motor-titulo" aria-live="polite">
+      <h2 id="motor-titulo" class="solo-lector">Estado del motor de IA</h2>
+
+      <div data-si="apagado" class="pila" data-motor="apagado">
+        <div class="motor-cabeza motor" data-motor="apagado">
+          <span class="burbuja"><svg class="icono icono-l" aria-hidden="true"><use href="#i-rayo"/></svg></span>
+          <div class="pila-s">
+            <p class="motor-estado"><span class="punto punto-apagado" aria-hidden="true"></span>Motor de IA apagado</p>
+            <p class="suave">Motor de IA apagado (en reposo). Pulsa «Encender» o envía un análisis: tarda 1–2 minutos.</p>
+          </div>
+        </div>
+        <div class="fila entre">
+          <p class="peq suave">Mientras tanto puedes leer «Acerca de», elegir temas para practicar y escribir tu texto.</p>
+          <a class="boton" href="#" data-ir="encendiendo"><svg class="icono" aria-hidden="true"><use href="#i-rayo"/></svg>Encender motor de IA</a>
+        </div>
+      </div>
+
+      <div data-si="encendiendo" class="pila">
+        <div class="motor-cabeza motor" data-motor="encendiendo">
+          <span class="burbuja"><svg class="icono icono-l" aria-hidden="true"><use href="#i-rayo"/></svg></span>
+          <div class="pila-s" style="flex:1">
+            <p class="motor-estado"><span class="punto punto-encendiendo" aria-hidden="true"></span>Encendiendo el motor de IA</p>
+            <p class="suave">Motor de IA encendiendo: tarda 1–2 minutos. Puedes seguir usando la app; te avisamos aquí cuando esté listo.</p>
+          </div>
+          <p class="cronometro" aria-label="Tiempo transcurrido 0 minutos 42 segundos">0:42</p>
+        </div>
+        <div class="progreso" role="progressbar" aria-label="Arranque del motor (estimado)" aria-valuemin="0" aria-valuemax="120" aria-valuenow="42" aria-valuetext="42 segundos de unos 120"><span style="width:35%"></span></div>
+        <div class="fila entre peq suave"><span>Estimado a partir de 1–2 minutos</span><span class="num">~1:18 restante</span></div>
+        <ol class="pasos" aria-label="Qué está pasando">
+          <li class="hecho"><span class="marca-paso"><svg class="icono" aria-hidden="true"><use href="#i-check"/></svg></span>Solicitud enviada a la GPU</li>
+          <li class="actual"><span class="marca-paso" aria-hidden="true"></span>Cargando los modelos (clasificador, Whisper y Qwen3)</li>
+          <li><span class="marca-paso" aria-hidden="true"></span>Listo para analizar</li>
+        </ol>
+      </div>
+
+      <div data-si="listo" class="pila">
+        <div class="motor-cabeza motor" data-motor="listo">
+          <span class="burbuja"><svg class="icono icono-l" aria-hidden="true"><use href="#i-check"/></svg></span>
+          <div class="pila-s">
+            <p class="motor-estado"><span class="punto punto-listo" aria-hidden="true"></span>Motor de IA listo</p>
+            <p class="suave">Todo funciona: texto, voz y práctica. Estima el nivel en <strong>español, alemán, francés, portugués e italiano</strong>.</p>
+          </div>
+        </div>
+        <p class="peq suave">Comprobado hace 12 s · se actualiza cada 30 s</p>
+      </div>
+
+      <div data-si="comprobando" class="pila" aria-busy="true">
+        <div class="motor-cabeza">
+          <span class="burbuja esqueleto" style="width:56px;height:56px;border-radius:18px"></span>
+          <div class="pila-s" style="flex:1">
+            <span class="esqueleto esq-linea" style="width:55%;height:22px"></span>
+            <span class="esqueleto esq-linea" style="width:85%"></span>
+          </div>
+        </div>
+        <p role="status" class="peq suave">Comprobando el estado del motor de IA…</p>
+      </div>
+
+      <div data-si="no-disponible" class="pila">
+        <div class="motor-cabeza motor" data-motor="apagado">
+          <span class="burbuja"><svg class="icono icono-l" aria-hidden="true"><use href="#i-rayo"/></svg></span>
+          <div class="pila-s">
+            <p class="motor-estado"><span class="punto punto-apagado" aria-hidden="true"></span>Motor de IA no disponible</p>
+            <p class="suave">Motor de IA no disponible ahora. Puedes explorar la app; los análisis y la práctica se activarán cuando el equipo lo conecte.</p>
+          </div>
+        </div>
+      </div>
+
+      <div data-si="error">
+        <div class="alerta alerta-error" role="alert">
+          <svg class="icono" aria-hidden="true"><use href="#i-alerta"/></svg>
+          <div><strong>No pude comprobar el estado del motor</strong>No pude conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.
+            <div class="acciones"><button class="boton boton-secundario boton-peq" type="button" data-ir="comprobando"><svg class="icono" aria-hidden="true"><use href="#i-repetir"/></svg>Reintentar</button></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Accesos ===== -->
+    <section aria-labelledby="que-hacer" class="pila">
+      <h2 id="que-hacer" class="solo-lector">Elige una actividad</h2>
+      <div class="rejilla-3">
+        <a class="tarjeta acceso" href="texto.html">
+          <span class="burbuja"><svg class="icono icono-l" aria-hidden="true"><use href="#i-texto"/></svg></span>
+          <h3>Analizar un texto <svg class="icono flecha" aria-hidden="true"><use href="#i-flecha"/></svg></h3>
+          <p>Pega un párrafo y recibe tu nivel A1–C2 con la probabilidad de cada nivel.</p>
+          <span class="fila"><span class="etiqueta-peq">6 idiomas</span><span class="etiqueta-peq">~5 s</span>
+            <span class="etiqueta-peq etiqueta-aviso" data-no="listo"><svg class="icono" aria-hidden="true"><use href="#i-rayo"/></svg>Necesita el motor</span></span>
+        </a>
+        <a class="tarjeta acceso" href="voz.html">
+          <span class="burbuja burbuja-acento"><svg class="icono icono-l" aria-hidden="true"><use href="#i-micro"/></svg></span>
+          <h3>Analizar tu voz <svg class="icono flecha" aria-hidden="true"><use href="#i-flecha"/></svg></h3>
+          <p>Habla hasta 2 minutos: transcripción, fluidez (pausas, velocidad, muletillas) y nivel.</p>
+          <span class="fila"><span class="etiqueta-peq">Hasta 2 min</span><span class="etiqueta-peq">El audio se borra</span>
+            <span class="etiqueta-peq etiqueta-aviso" data-no="listo"><svg class="icono" aria-hidden="true"><use href="#i-rayo"/></svg>Necesita el motor</span></span>
+        </a>
+        <a class="tarjeta acceso" href="practicar.html">
+          <span class="burbuja burbuja-exito"><svg class="icono icono-l" aria-hidden="true"><use href="#i-diana"/></svg></span>
+          <h3>Practicar por tema <svg class="icono flecha" aria-hidden="true"><use href="#i-flecha"/></svg></h3>
+          <p>Elige de 1 a 3 temas de inglés y recibe ejercicios corregidos al momento.</p>
+          <span class="fila"><span class="etiqueta-peq">Inglés</span><span class="etiqueta-peq">~1–2 min</span>
+            <span class="etiqueta-peq etiqueta-aviso" data-no="listo"><svg class="icono" aria-hidden="true"><use href="#i-rayo"/></svg>Necesita el motor</span></span>
+        </a>
+      </div>
+    </section>
+
+    <!-- ===== Privacidad + Acerca ===== -->
+    <div class="rejilla-2">
+      <section class="tarjeta tarjeta-plana" aria-labelledby="privacidad">
+        <div class="tarjeta-titulo"><span class="burbuja burbuja-exito"><svg class="icono" aria-hidden="true"><use href="#i-escudo"/></svg></span><h2 id="privacidad">Tu privacidad</h2></div>
+        <ul class="lista-check">
+          <li><svg class="icono" aria-hidden="true"><use href="#i-check"/></svg>Tu texto y tu audio se envían a un motor de IA externo solo para analizarlos.</li>
+          <li><svg class="icono" aria-hidden="true"><use href="#i-check"/></svg>No se guardan: el audio se borra después de transcribirlo y el navegador no almacena nada.</li>
+          <li><svg class="icono" aria-hidden="true"><use href="#i-check"/></svg>El nivel es una estimación del texto; no certifica el nivel de una persona.</li>
+        </ul>
+      </section>
+      <a class="tarjeta tarjeta-plana acceso" href="acerca.html">
+        <span class="burbuja"><svg class="icono icono-l" aria-hidden="true"><use href="#i-birrete"/></svg></span>
+        <h3>¿Eres del jurado? <svg class="icono flecha" aria-hidden="true"><use href="#i-flecha"/></svg></h3>
+        <p>Qué hace Gapwise, cómo se construyó y qué tan fiable es: 59,7 % de acierto exacto y 96,0 % a ±1 nivel en el test de inglés.</p>
+      </a>
+    </div>
+  </main>
+
+  <nav class="nav-inferior" aria-label="Principal"><ul>
+    <li><a href="inicio.html" aria-current="page"><svg class="icono" aria-hidden="true"><use href="#i-casa"/></svg>Inicio</a></li>
+    <li><a href="texto.html"><svg class="icono" aria-hidden="true"><use href="#i-texto"/></svg>Texto</a></li>
+    <li><a href="voz.html"><svg class="icono" aria-hidden="true"><use href="#i-micro"/></svg>Voz</a></li>
+    <li><a href="practicar.html"><svg class="icono" aria-hidden="true"><use href="#i-diana"/></svg>Practicar</a></li>
+    <li><a href="acerca.html"><svg class="icono" aria-hidden="true"><use href="#i-info"/></svg>Acerca</a></li>
+  </ul></nav>
+</div></div>
+<script src="maqueta.js"></script>
+</body>
+</html>

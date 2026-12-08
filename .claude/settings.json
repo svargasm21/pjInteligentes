@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(.venv/Scripts/python.exe -m pytest:*)",
+      "Bash(python -m pytest:*)",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(npm run lint:*)",
+      "Bash(npm run build:*)",
+      "Bash(npm test:*)",
+      "Bash(npx tsc:*)",
+      "Bash(npx vitest:*)",
+      "WebFetch(domain:render.com)",
+      "PowerShell($tmp = Join-Path $env:TEMP \"venv315\"; python -m venv $tmp; & \"$tmp\\\\Scripts\\\\python.exe\" -m pip install -q --upgrade pip 2>$null; & \"$tmp\\\\Scripts\\\\python.exe\" -m pip install --dry-run --only-binary=:all: --quiet --report - \"spacy>=3.7,<3.9\" \"errant==3.0.2\" \"numpy>=1.26\" \"pandas>=2.1\" \"scikit-learn>=1.4\" \"pydantic>=2.7,<3\" \"fastapi\" \"uvicorn\" \"httpx\" 2>&1 | Select-String -Pattern \"ERROR|No matching|Could not find\" | Select-Object -First 8; Write-Output \"exit=$LASTEXITCODE\"; Remove-Item -Recurse -Force $tmp -Confirm:$false)",
+      "PowerShell($tmp = Join-Path $env:TEMP \"venv315\"; if \\(-not \\(Test-Path $tmp\\)\\) { python -m venv $tmp }; $out = & \"$tmp\\\\Scripts\\\\python.exe\" -m pip install --dry-run --only-binary=:all: \"spacy>=3.7,<3.9\" \"errant==3.0.2\" \"numpy>=1.26\" \"pandas>=2.1\" \"scikit-learn>=1.4\" \"pydantic>=2.7,<3\" fastapi uvicorn httpx 2>&1 | Out-String; Write-Output \"exit=$LASTEXITCODE\"; \\($out -split \"`n\" | Where-Object { $_ -match \"ERROR|Would install|requires|No matching\" }\\) -join \"`n\"; Remove-Item -Recurse -Force $tmp -Confirm:$false)",
+      "WebSearch",
+      "Edit",
+      "PowerShell(.venv\\\\Scripts\\\\python.exe -m spacy download en_core_web_sm 2>&1 | Select-Object -Last 3; Write-Output \"spacy_exit=$LASTEXITCODE\")",
+      "PowerShell(foreach \\($m in \"numpy\",\"pydantic_core\",\"sklearn\",\"cymem\",\"blis\",\"fastapi\"\\) { $r = .venv\\\\Scripts\\\\python.exe -c \"import $m; print\\('ok'\\)\" 2>&1 | Select-Object -Last 1; Write-Output \"$m -> $r\" }; Get-ItemProperty \"HKLM:\\\\SYSTEM\\\\CurrentControlSet\\\\Control\\\\CI\\\\Policy\" -Name VerifiedAndReputablePolicyState -ErrorAction SilentlyContinue | Select-Object VerifiedAndReputablePolicyState)",
+      "PowerShell(.venv\\\\Scripts\\\\python.exe -m spacy download en_core_web_sm 2>&1 | Select-Object -Last 3; .venv\\\\Scripts\\\\python.exe -c \"import spacy, errant; n=spacy.load\\('en_core_web_sm'\\); print\\('spacy ok', spacy.__version__\\)\" 2>&1 | Select-Object -Last 2)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)"
+    ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if python -c 1 >/dev/null 2>&1; then python \"$CLAUDE_PROJECT_DIR/.claude/hooks/revisar_python.py\"; fi",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -27,7 +27,7 @@ si habló, detecta sus debilidades y genera ejercicios dirigidos a ellas.
 | Líneas base clásicas en 6 idiomas | Entrenadas y evaluadas (CPU) | mismo notebook |
 | Voz con Whisper: idioma, palabras con tiempos, fluidez | Código listo; probado con voz sintética en español e inglés | mismo notebook |
 | Generador de ejercicios con LLM (Qwen3-8B) | Código y pruebas listos; no hay resultados de una corrida en GPU | `notebooks/ejercicios_llm.ipynb` |
-| Demo web (Gradio) | Código listo y probado sin interfaz | `src/gapwise/demo.py` |
+| Demo web (Gradio) | Código listo y probado sin interfaz | `backend/src/gapwise/api/demo.py` |
 | Diagnóstico gramatical de un texto nuevo (LLM + ERRANT) | No construido; hoy las debilidades salen de las anotaciones de FCE | — |
 | App web final, UMAP, prueba piloto con compañeros | No construidos | — |
 
@@ -59,23 +59,23 @@ flowchart LR
   V -- pasa --> P[Práctica con clave] --> K[Calificación inmediata]
 ```
 
-**Código.** Todo vive en el paquete `gapwise` (carpeta `src/gapwise/`), con 199 pruebas automáticas que corren en
+**Código.** Todo vive en el paquete `gapwise` (carpeta `backend/src/gapwise/`, organizada en `dominio`, `servicios`, `infraestructura` y `api`), con 199 pruebas automáticas que corren en
 CPU con modelos falsos o diminutos. Los notebooks solo clonan el repositorio, lo instalan y llaman al paquete. Así
 la misma función sirve en Kaggle, en Colab, en la demo y en la futura app.
 
 | Módulo | Qué hace |
 |---|---|
-| `nivel/datos.py` | Limpieza y partición sin fugas del CSV del inglés |
-| `nivel/multi_datos.py` | Carga de UniversalCEFR, normalización, casi duplicados, partición multilingüe |
-| `nivel/clasico.py`, `nivel/multi_clasico.py` | Líneas base clásicas |
-| `nivel/transformer.py` | Ajuste fino del transformer, guardado y carga |
-| `nivel/metricas.py` | Métricas en %, intervalos por remuestreo, comparación pareada |
-| `nivel/clasificar.py` | Clasificar un texto propio (con idioma) |
-| `idiomas.py` | Idiomas soportados, detección del idioma de un texto, muletillas por idioma |
-| `voz/transcribir.py`, `voz/fluidez.py` | Whisper y medidas de fluidez |
-| `ejercicios/` | LLM, prompts, generador, verificaciones, calificación |
-| `debilidades/` | Categorías de error y perfiles desde FCE |
-| `demo.py` | Lógica y la interfaz de la demo |
+| `servicios/nivel/datos.py` | Limpieza y partición sin fugas del CSV del inglés |
+| `servicios/nivel/multi_datos.py` | Carga de UniversalCEFR, normalización, casi duplicados, partición multilingüe |
+| `servicios/nivel/clasico.py`, `servicios/nivel/multi_clasico.py` | Líneas base clásicas |
+| `servicios/nivel/transformer.py` | Ajuste fino del transformer, guardado y carga |
+| `servicios/nivel/metricas.py` | Métricas en %, intervalos por remuestreo, comparación pareada |
+| `servicios/nivel/clasificar.py` | Clasificar un texto propio (con idioma) |
+| `dominio/idiomas.py` | Idiomas soportados, detección del idioma de un texto, muletillas por idioma |
+| `servicios/voz/transcribir.py`, `servicios/voz/fluidez.py` | Whisper y medidas de fluidez |
+| `servicios/ejercicios/`, `infraestructura/llm.py` | LLM, prompts, generador, verificaciones, calificación |
+| `servicios/debilidades/`, `dominio/categorias.py` | Categorías de error y perfiles desde FCE |
+| `api/demo.py` | Lógica y la interfaz de la demo |
 
 ---
 
@@ -700,7 +700,7 @@ acentos reales, el diagnóstico gramatical con LLM + ERRANT, la revisión humana
    - `clasificador_nivel.ipynb`: inglés.
    - `gapwise_multilingue.ipynb`: 6 idiomas + Whisper + demo.
    - `ejercicios_llm.ipynb`: generador de ejercicios.
-3. En local, sin GPU: `pip install -e ".[dev]"` y `pytest` (todas las pruebas corren en CPU).
+3. En local, sin GPU: `pip install -e "backend[dev]"` y `pytest backend` (todas las pruebas corren en CPU).
 
 **Fuentes y citas:** UniversalCEFR (Imperial et al.); CLC FCE (Yannakoudakis, Briscoe y Medlock, 2011); ERRANT
 (Bryant, Felice y Briscoe, 2017); Whisper (Radford et al., 2022); RoBERTa (Liu et al., 2019); XLM-R (Conneau et

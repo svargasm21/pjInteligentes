@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Acerca de · Gapwise (maqueta)</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body data-estados="sesion:Con sesión|publico:Sin código (público)"
+      data-nota="Acerca de: «Para el jurado» abre la página con el mismo texto de hoy, en una tarjeta destacada. Las cifras van en tarjetas grandes con su intervalo de confianza; la tabla completa queda debajo para lectores de pantalla y detalle.">
+<div class="marco"><div class="app">
+
+  <a class="solo-lector" href="#contenido">Saltar al contenido</a>
+  <header class="cabecera">
+    <a class="marca" href="inicio.html" aria-label="Gapwise, inicio"><svg aria-hidden="true"><use href="#logo"/></svg>gapwise</a>
+    <nav class="nav-principal" aria-label="Principal" data-si="sesion"><ul>
+      <li><a href="inicio.html"><svg class="icono" aria-hidden="true"><use href="#i-casa"/></svg>Inicio</a></li>
+      <li><a href="texto.html"><svg class="icono" aria-hidden="true"><use href="#i-texto"/></svg>Texto</a></li>
+      <li><a href="voz.html"><svg class="icono" aria-hidden="true"><use href="#i-micro"/></svg>Voz</a></li>
+      <li><a href="practicar.html"><svg class="icono" aria-hidden="true"><use href="#i-diana"/></svg>Practicar</a></li>
+      <li><a href="acerca.html" aria-current="page"><svg class="icono" aria-hidden="true"><use href="#i-info"/></svg>Acerca de</a></li>
+    </ul></nav>
+    <div class="cabecera-fin">
+      <a class="motor-pildora" href="inicio.html#listo" data-si="sesion"><span class="punto punto-listo" aria-hidden="true"></span><span class="texto-largo">Motor de IA listo</span><span class="texto-corto">Listo</span></a>
+      <button class="boton boton-fantasma boton-icono" type="button" aria-label="Salir" data-si="sesion"><svg class="icono" aria-hidden="true"><use href="#i-salir"/></svg></button>
+      <a class="boton boton-secundario boton-peq" href="codigo.html" data-si="publico"><svg class="icono" aria-hidden="true"><use href="#i-volver"/></svg>Volver</a>
+    </div>
+  </header>
+
+  <p class="franja-aviso" role="note"><svg class="icono" aria-hidden="true"><use href="#i-escudo"/></svg><span>Es una estimación del nivel del texto, no certifica el nivel de una persona. El audio se borra después de transcribirlo.</span></p>
+
+  <main class="contenido" id="contenido" tabindex="-1" style="max-width:60rem">
+    <div class="encabezado">
+      <span class="sobretitulo">Proyecto académico</span>
+      <h1>Acerca de Gapwise</h1>
+    </div>
+
+    <section class="tarjeta tarjeta-protagonista jurado pila" aria-labelledby="para-jurado">
+      <div class="tarjeta-titulo" style="margin:0"><span class="burbuja"><svg class="icono" aria-hidden="true"><use href="#i-birrete"/></svg></span><h2 id="para-jurado">Para el jurado</h2></div>
+      <p>Gapwise es un proyecto que estima el nivel de idioma (de A1 a C2, según el Marco Común Europeo) de un texto o de una grabación de voz, en inglés, español, alemán, francés, portugués e italiano. Esta demo también mide la fluidez al hablar (pausas, velocidad y muletillas) y genera ejercicios de práctica en inglés sobre una a tres debilidades que elijas. Se construyó con un clasificador de tipo transformer para el nivel, Whisper para pasar la voz a texto y un modelo de lenguaje (Qwen3) para crear los ejercicios. Su límite principal: estima el nivel del texto, no certifica el nivel de una persona; en inglés, el clasificador acierta el nivel exacto en el 59,7 % de los textos de prueba y a ±1 nivel en el 96,0 %.</p>
+    </section>
+
+    <section class="pila" aria-labelledby="validez">
+      <div class="encabezado"><h2 id="validez">Qué tan fiable es</h2><p>Cifras del clasificador de inglés (RoBERTa) en el conjunto de prueba, con intervalo de confianza del 95 %.</p></div>
+      <div class="cifras">
+        <div class="cifra"><span class="valor num">59,7 %</span><span class="nombre">Exactitud</span><span class="ic">IC 95 %: 56,6 – 62,7</span></div>
+        <div class="cifra"><span class="valor num">96,0 %</span><span class="nombre">Exactitud a ±1 nivel</span><span class="ic">IC 95 %: 94,8 – 97,1</span></div>
+        <div class="cifra"><span class="valor num">61,2 %</span><span class="nombre">F1 macro</span><span class="ic">IC 95 %: 57,8 – 64,4</span></div>
+        <div class="cifra"><span class="valor num">84,9</span><span class="nombre">QWK (×100)</span><span class="ic">IC 95 %: 82,9 – 86,8</span></div>
+      </div>
+      <div class="alerta alerta-aviso"><svg class="icono" aria-hidden="true"><use href="#i-alerta"/></svg><div><strong>En uso real, las cifras bajan</strong>En un test externo con ensayos de aprendices de otra fuente: exactitud 41,0 %, 89,1 % a ±1 nivel y QWK 57,4. Es la referencia más cercana al uso real.</div></div>
+      <p class="peq suave">El motor solo estima el nivel en los idiomas que tenga cargados; si el idioma no está admitido, verás un aviso y ningún nivel.</p>
+      <details class="detalle"><summary><svg class="icono" aria-hidden="true"><use href="#i-grafico"/></svg>Ver tabla de resultados</summary>
+        <table class="tabla"><caption>Resultados en test</caption>
+          <thead><tr><th scope="col">Métrica</th><th scope="col">Valor</th><th scope="col">IC 95 %</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Exactitud</th><td>59,7 %</td><td>56,6 – 62,7</td></tr>
+            <tr><th scope="row">Exactitud a ±1 nivel</th><td>96,0 %</td><td>94,8 – 97,1</td></tr>
+            <tr><th scope="row">F1 macro</th><td>61,2 %</td><td>57,8 – 64,4</td></tr>
+            <tr><th scope="row">QWK (×100)</th><td>84,9</td><td>82,9 – 86,8</td></tr>
+          </tbody></table>
+      </details>
+    </section>
+
+    <section class="pila" aria-labelledby="como">
+      <h2 id="como">Cómo funciona</h2>
+      <ol class="tuberia">
+        <li class="tarjeta"><span class="burbuja"><svg class="icono" aria-hidden="true"><use href="#i-texto"/></svg></span><h3>Nivel del texto</h3><p class="peq suave">Un clasificador transformer (XLM-R multilingüe; RoBERTa de respaldo en inglés) estima la probabilidad de cada nivel A1–C2.</p></li>
+        <li class="tarjeta"><span class="burbuja burbuja-acento"><svg class="icono" aria-hidden="true"><use href="#i-micro"/></svg></span><h3>Voz y fluidez</h3><p class="peq suave">Whisper transcribe la grabación; medimos palabras por minuto, pausas de más de 0,5 s y muletillas.</p></li>
+        <li class="tarjeta"><span class="burbuja burbuja-exito"><svg class="icono" aria-hidden="true"><use href="#i-diana"/></svg></span><h3>Práctica</h3><p class="peq suave">Un modelo de lenguaje (Qwen3) escribe ejercicios de inglés sobre los temas que elijas y se corrigen al momento.</p></li>
+      </ol>
+    </section>
+
+    <div class="rejilla-2">
+      <section class="tarjeta tarjeta-plana" aria-labelledby="privacidad-acerca">
+        <div class="tarjeta-titulo"><span class="burbuja burbuja-exito"><svg class="icono" aria-hidden="true"><use href="#i-escudo"/></svg></span><h2 id="privacidad-acerca">Privacidad</h2></div>
+        <ul class="lista-check">
+          <li><svg class="icono" aria-hidden="true"><use href="#i-check"/></svg>Tu texto y tu audio viajan a un motor de IA externo solo para procesarse.</li>
+          <li><svg class="icono" aria-hidden="true"><use href="#i-check"/></svg>El audio se borra después de transcribirlo; no se conserva ninguna grabación.</li>
+          <li><svg class="icono" aria-hidden="true"><use href="#i-check"/></svg>Esta página no guarda datos en tu navegador.</li>
+          <li><svg class="icono" aria-hidden="true"><use href="#i-check"/></svg>El acceso es por código, para uso académico y de demostración.</li>
+        </ul>
+      </section>
+      <section class="tarjeta tarjeta-plana" aria-labelledby="licencias">
+        <div class="tarjeta-titulo"><span class="burbuja"><svg class="icono" aria-hidden="true"><use href="#i-info"/></svg></span><h2 id="licencias">Licencias y datos</h2></div>
+        <ul class="lista-check">
+          <li><svg class="icono" aria-hidden="true"><use href="#i-check"/></svg>Transcripción con Whisper (licencia MIT).</li>
+          <li><svg class="icono" aria-hidden="true"><use href="#i-check"/></svg>Los textos de ejemplo son propios. No se incluyen datos del corpus FCE, de uso no comercial.</li>
+          <li><svg class="icono" aria-hidden="true"><use href="#i-check"/></svg>El nivel es una estimación del texto, no una certificación de la persona.</li>
+        </ul>
+      </section>
+    </div>
+
+    <div class="fila" data-si="publico"><a class="boton" href="codigo.html"><svg class="icono" aria-hidden="true"><use href="#i-candado"/></svg>Entrar con código</a></div>
+  </main>
+
+  <nav class="nav-inferior" aria-label="Principal" data-si="sesion"><ul>
+    <li><a href="inicio.html"><svg class="icono" aria-hidden="true"><use href="#i-casa"/></svg>Inicio</a></li>
+    <li><a href="texto.html"><svg class="icono" aria-hidden="true"><use href="#i-texto"/></svg>Texto</a></li>
+    <li><a href="voz.html"><svg class="icono" aria-hidden="true"><use href="#i-micro"/></svg>Voz</a></li>
+    <li><a href="practicar.html"><svg class="icono" aria-hidden="true"><use href="#i-diana"/></svg>Practicar</a></li>
+    <li><a href="acerca.html" aria-current="page"><svg class="icono" aria-hidden="true"><use href="#i-info"/></svg>Acerca</a></li>
+  </ul></nav>
+</div></div>
+<script src="maqueta.js"></script>
+</body>
+</html>
