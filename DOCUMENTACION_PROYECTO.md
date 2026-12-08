@@ -706,3 +706,24 @@ acentos reales, el diagnóstico gramatical con LLM + ERRANT, la revisión humana
 **Fuentes y citas:** UniversalCEFR (Imperial et al.); CLC FCE (Yannakoudakis, Briscoe y Medlock, 2011); ERRANT
 (Bryant, Felice y Briscoe, 2017); Whisper (Radford et al., 2022); RoBERTa (Liu et al., 2019); XLM-R (Conneau et
 al., 2020); Qwen3 (Qwen Team, 2025). Cada dataset de UniversalCEFR conserva su licencia y su cita original.
+
+---
+
+## 14. Ejecutar la app web
+
+La app final (`src/gapwise/app.py`) tiene 4 pestañas: **Entrada**, **Diagnóstico**, **Práctica** y **Resumen**.
+Detecta el idioma, estima el nivel MCER (A1–C2), genera ejercicios de práctica personalizados y califica las
+respuestas. Funciona en CPU sin GPU: el nivel se estima con un estimador provisional y los ejercicios con un LLM
+falso.
+
+```powershell
+# Lanzar la app web Gradio
+.\.venv\Scripts\python.exe src\gapwise\app.py
+```
+
+La interfaz se abre en el navegador predeterminado. Para usar un LLM real (Qwen3-8B en 4 bits) se requiere GPU
+T4 y `pip install -e ".[gpu]"`. Las pruebas corren en CPU con modelos falsos o diminutos:
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest
+```
