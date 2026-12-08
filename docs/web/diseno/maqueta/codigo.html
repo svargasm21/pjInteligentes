@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Código de acceso · Gapwise (maqueta)</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body data-estados="vacio:Vacío|escrito:Código escrito|comprobando:Comprobando|invalido:Código incorrecto|demasiados:Demasiados intentos|cargando:Cargando sesión|sin-conexion:Sin conexión"
+      data-nota="Código de acceso: portada de marca a la izquierda (qué es Gapwise en 5 segundos) y formulario a la derecha; en móvil, formulario primero tras el titular. «Acerca de» es accesible sin código.">
+<div class="marco"><div class="app">
+
+  <header class="cabecera" style="background:transparent;border:0;backdrop-filter:none">
+    <span class="marca"><svg aria-hidden="true"><use href="#logo"/></svg>gapwise</span>
+    <div class="cabecera-fin"><a class="boton boton-fantasma boton-peq" href="acerca.html#publico"><svg class="icono" aria-hidden="true"><use href="#i-info"/></svg>Acerca de Gapwise</a></div>
+  </header>
+
+  <main class="acceso-pantalla" id="contenido">
+    <!-- Cargando sesión -->
+    <div data-si="cargando" class="pila" style="justify-items:center;text-align:center" role="status">
+      <svg width="64" height="64" aria-hidden="true"><use href="#logo"/></svg>
+      <div class="progreso progreso-indeterminado" style="width:160px"><span></span></div>
+      <p class="suave peq">Cargando…</p>
+    </div>
+
+    <!-- Sin conexión (error al comprobar la sesión) -->
+    <section data-si="sin-conexion" class="tarjeta tarjeta-protagonista pila" style="max-width:30rem" aria-labelledby="sc-titulo">
+      <span class="burbuja" style="background:var(--color-error-fondo);color:var(--color-error)"><svg class="icono icono-l" aria-hidden="true"><use href="#i-alerta"/></svg></span>
+      <h1 id="sc-titulo" style="font-size:var(--texto-xl)">No pude conectar con el servidor</h1>
+      <p class="suave">Revisa tu conexión e inténtalo de nuevo. Si es la primera visita del día, el servidor puede tardar un minuto en despertar.</p>
+      <div class="fila"><button class="boton" type="button" data-ir="cargando"><svg class="icono" aria-hidden="true"><use href="#i-repetir"/></svg>Reintentar</button><a class="boton boton-secundario" href="acerca.html#publico">Acerca de Gapwise</a></div>
+    </section>
+
+    <div class="acceso-caja" data-no="cargando sin-conexion">
+      <div class="portada">
+        <span class="sobretitulo">Proyecto académico · demo</span>
+        <h1>¿Qué nivel muestra tu <em>texto</em>? De A1 a C2, en seis idiomas.</h1>
+        <p class="suave" style="font-size:var(--texto-l)">Gapwise estima el nivel MCER (A1–C2) de un texto o de tu voz en seis idiomas y te propone práctica por tema.</p>
+        <div class="niveles-deco" aria-hidden="true"><span>A1</span><span>A2</span><span>B1</span><span>B2</span><span>C1</span><span>C2</span></div>
+        <ul class="rasgos">
+          <li><span class="burbuja"><svg class="icono" aria-hidden="true"><use href="#i-texto"/></svg></span>Nivel de un texto en 6 idiomas</li>
+          <li><span class="burbuja burbuja-acento"><svg class="icono" aria-hidden="true"><use href="#i-micro"/></svg></span>Transcripción y fluidez de tu voz</li>
+          <li><span class="burbuja burbuja-exito"><svg class="icono" aria-hidden="true"><use href="#i-diana"/></svg></span>Ejercicios de inglés con corrección</li>
+        </ul>
+      </div>
+
+      <div class="pila">
+        <form class="tarjeta tarjeta-protagonista pila" aria-labelledby="form-titulo">
+          <div class="tarjeta-titulo" style="margin:0"><span class="burbuja"><svg class="icono" aria-hidden="true"><use href="#i-candado"/></svg></span><div><h2 id="form-titulo">Entrar</h2><p class="peq suave">Acceso con código para el jurado y el equipo.</p></div></div>
+          <div class="campo">
+            <label for="codigo">Código de acceso</label>
+            <input id="codigo" class="entrada entrada-codigo" type="password" autocomplete="off" maxlength="128" data-si="vacio">
+            <input class="entrada entrada-codigo" type="password" value="gapwise2026" aria-label="Código de acceso" data-si="escrito comprobando">
+            <input class="entrada entrada-codigo entrada-error" type="password" value="gapwise20" aria-label="Código de acceso" aria-invalid="true" aria-describedby="err-cod" data-si="invalido">
+            <input class="entrada entrada-codigo" type="password" value="gapwise20" aria-label="Código de acceso" disabled data-si="demasiados">
+            <p class="ayuda" data-si="vacio escrito comprobando">Te lo da el equipo de Gapwise.</p>
+            <p id="err-cod" class="error-campo" role="alert" data-si="invalido"><svg class="icono" aria-hidden="true"><use href="#i-alerta"/></svg>El código no es correcto. Revísalo e inténtalo de nuevo.</p>
+          </div>
+          <div class="alerta alerta-aviso" role="alert" data-si="demasiados"><svg class="icono" aria-hidden="true"><use href="#i-reloj"/></svg><div><strong>Demasiados intentos</strong>Espera un momento antes de volver a probar.</div></div>
+          <button class="boton boton-ancho" type="button" data-si="vacio demasiados" disabled>Entrar</button>
+          <a class="boton boton-ancho" href="inicio.html#apagado" data-si="escrito invalido">Entrar<svg class="icono" aria-hidden="true"><use href="#i-flecha"/></svg></a>
+          <button class="boton boton-ancho" type="button" data-si="comprobando" aria-disabled="true"><span class="girador" aria-hidden="true"></span>Comprobando…</button>
+        </form>
+        <p class="aviso-sello" role="note"><svg class="icono" aria-hidden="true"><use href="#i-escudo"/></svg><span>Es una estimación del nivel del texto, no certifica el nivel de una persona. El audio se borra después de transcribirlo.</span></p>
+      </div>
+    </div>
+  </main>
+</div></div>
+<script src="maqueta.js"></script>
+</body>
+</html>

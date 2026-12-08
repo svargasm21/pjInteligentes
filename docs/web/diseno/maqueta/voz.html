@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analizar voz · Gapwise (maqueta)</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body data-estados="inicial:Inicial|permiso:Pidiendo permiso|grabando:Grabando|denegado:Permiso denegado|grabado:Grabado|archivo:Archivo subido|en-cola:En cola|procesando:Procesando|resultado:Resultado|error:Error|motor-apagado:Motor apagado"
+      data-nota="Analizar voz: el grabador es el protagonista (botón redondo de 96 px). La espera muestra cola, fase y cronómetro. El resultado resalta las muletillas dentro de la transcripción.">
+<div class="marco"><div class="app">
+
+  <a class="solo-lector" href="#contenido">Saltar al contenido</a>
+  <header class="cabecera">
+    <a class="marca" href="inicio.html" aria-label="Gapwise, inicio"><svg aria-hidden="true"><use href="#logo"/></svg>gapwise</a>
+    <nav class="nav-principal" aria-label="Principal"><ul>
+      <li><a href="inicio.html"><svg class="icono" aria-hidden="true"><use href="#i-casa"/></svg>Inicio</a></li>
+      <li><a href="texto.html"><svg class="icono" aria-hidden="true"><use href="#i-texto"/></svg>Texto</a></li>
+      <li><a href="voz.html" aria-current="page"><svg class="icono" aria-hidden="true"><use href="#i-micro"/></svg>Voz</a></li>
+      <li><a href="practicar.html"><svg class="icono" aria-hidden="true"><use href="#i-diana"/></svg>Practicar</a></li>
+      <li><a href="acerca.html"><svg class="icono" aria-hidden="true"><use href="#i-info"/></svg>Acerca de</a></li>
+    </ul></nav>
+    <div class="cabecera-fin">
+      <a class="motor-pildora" href="inicio.html#apagado" data-si="motor-apagado"><span class="punto punto-apagado" aria-hidden="true"></span><span class="texto-largo">Motor de IA apagado</span><span class="texto-corto">Apagado</span></a>
+      <a class="motor-pildora" href="inicio.html#listo" data-no="motor-apagado"><span class="punto punto-listo" aria-hidden="true"></span><span class="texto-largo">Motor de IA listo</span><span class="texto-corto">Listo</span></a>
+      <button class="boton boton-fantasma boton-icono" type="button" aria-label="Salir"><svg class="icono" aria-hidden="true"><use href="#i-salir"/></svg></button>
+    </div>
+  </header>
+
+  <p class="franja-aviso" role="note"><svg class="icono" aria-hidden="true"><use href="#i-escudo"/></svg><span>Es una estimación del nivel del texto, no certifica el nivel de una persona. El audio se borra después de transcribirlo.</span></p>
+
+  <main class="contenido" id="contenido" tabindex="-1">
+    <div class="encabezado">
+      <span class="sobretitulo">Voz y fluidez</span>
+      <h1>Analizar una grabación</h1>
+      <p>Habla hasta 2 minutos sobre cualquier tema (por ejemplo, tu trabajo o tu último viaje) o sube un archivo de audio.</p>
+    </div>
+
+    <div class="dos-columnas">
+      <!-- ===== Entrada ===== -->
+      <section class="tarjeta pila" aria-label="Tu grabación">
+        <div class="grabador">
+          <!-- inicial / denegado / motor-apagado -->
+          <button class="boton-micro" type="button" data-si="inicial denegado motor-apagado" data-ir="permiso" aria-label="Grabar"><svg class="icono" aria-hidden="true"><use href="#i-micro"/></svg></button>
+          <p class="tiempo-grab num" data-si="inicial denegado motor-apagado">0:00 <small>/ 2:00</small></p>
+          <p class="peq suave" data-si="inicial motor-apagado">Pulsa para grabar. El navegador pedirá permiso del micrófono solo entonces.</p>
+
+          <!-- permiso -->
+          <button class="boton-micro" type="button" data-si="permiso" aria-disabled="true" aria-label="Esperando permiso"><span class="girador" style="width:34px;height:34px;border-width:4px;border-style:solid;border-color:currentColor transparent currentColor currentColor;border-radius:50%;animation:girar .8s linear infinite" aria-hidden="true"></span></button>
+          <p role="status" data-si="permiso"><strong>Esperando el permiso del micrófono…</strong><br><span class="peq suave">Pulsa «Permitir» en el aviso del navegador.</span></p>
+          <a href="#" class="peq" data-si="permiso" data-ir="grabando">(maqueta: simular «Permitir»)</a>
+
+          <!-- grabando -->
+          <button class="boton-micro grabando" type="button" data-si="grabando" data-ir="grabado" aria-label="Detener"><svg class="icono" aria-hidden="true" style="fill:currentColor"><use href="#i-detener"/></svg></button>
+          <div class="ondas" data-si="grabando" aria-hidden="true">
+            <i style="height:30%"></i><i style="height:55%"></i><i style="height:80%"></i><i style="height:45%"></i><i style="height:95%"></i><i style="height:60%"></i><i style="height:35%"></i><i style="height:70%"></i><i style="height:50%"></i><i style="height:85%"></i><i style="height:40%"></i><i style="height:25%"></i><i style="height:65%"></i><i style="height:45%"></i>
+          </div>
+          <p class="tiempo-grab num" data-si="grabando" role="timer" aria-live="off">0:37 <small>/ 2:00</small></p>
+          <div class="barra-tiempo" data-si="grabando" aria-hidden="true"><span style="width:31%"></span></div>
+          <p role="status" class="peq" data-si="grabando"><span class="punto" style="display:inline-block;background:var(--color-error-borde)" aria-hidden="true"></span> Grabando… pulsa el botón para detener. Se detiene sola a los 2:00.</p>
+
+          <!-- grabado / archivo / en proceso -->
+          <div class="reproductor" data-si="grabado en-cola procesando resultado error" aria-label="Tu grabación">
+            <button class="boton boton-icono" type="button" aria-label="Reproducir tu grabación" style="border-radius:50%;width:40px;min-height:40px"><svg class="icono" aria-hidden="true" style="fill:currentColor"><use href="#i-jugar"/></svg></button>
+            <span class="onda-estatica" aria-hidden="true"><i style="height:30%"></i><i style="height:60%"></i><i style="height:45%"></i><i style="height:80%"></i><i style="height:35%"></i><i style="height:70%"></i><i style="height:50%"></i><i style="height:90%"></i><i style="height:40%"></i><i style="height:65%"></i><i style="height:30%"></i><i style="height:55%"></i><i style="height:75%"></i><i style="height:40%"></i><i style="height:60%"></i><i style="height:35%"></i></span>
+            <span class="num peq">0:58</span>
+          </div>
+          <div class="reproductor" data-si="archivo" aria-label="Archivo elegido">
+            <span class="burbuja" style="width:40px;height:40px;border-radius:50%"><svg class="icono" aria-hidden="true"><use href="#i-ondas"/></svg></span>
+            <span style="flex:1;text-align:left"><strong class="peq">entrevista-laura.m4a</strong><br><span class="peq suave">2,4 MB · audio/mp4</span></span>
+          </div>
+          <div class="fila" data-si="grabado archivo">
+            <button class="boton boton-fantasma boton-peq" type="button" data-ir="inicial"><svg class="icono" aria-hidden="true"><use href="#i-papelera"/></svg>Descartar</button>
+            <button class="boton boton-fantasma boton-peq" type="button" data-ir="permiso"><svg class="icono" aria-hidden="true"><use href="#i-micro"/></svg>Grabar de nuevo</button>
+          </div>
+
+          <div class="alerta alerta-error" role="alert" data-si="denegado" style="text-align:left">
+            <svg class="icono" aria-hidden="true"><use href="#i-candado"/></svg>
+            <div><strong>Sin acceso al micrófono</strong>No tengo permiso para usar el micrófono. Permítelo en el navegador (icono del candado junto a la dirección) y vuelve a pulsar «Grabar», o sube un archivo.</div>
+          </div>
+        </div>
+
+        <div class="separador" data-si="inicial denegado motor-apagado">o</div>
+        <label class="zona-subir" data-si="inicial denegado motor-apagado">
+          <span class="burbuja" style="width:44px;height:44px"><svg class="icono" aria-hidden="true"><use href="#i-subir"/></svg></span>
+          <span><strong>Sube un archivo de audio</strong><br><span class="peq suave">webm, ogg, mp4, mp3 o wav · hasta 10 MB</span></span>
+          <input type="file" accept="audio/*" class="solo-lector">
+        </label>
+
+        <div class="pila" data-no="permiso grabando">
+          <div class="campo">
+            <label for="idioma-voz">Idioma de la grabación</label>
+            <select id="idioma-voz" class="lista"><option>Detectar automáticamente</option><option>Español</option><option>Alemán</option><option>Francés</option><option>Portugués</option><option>Italiano</option><option>Inglés (sin nivel)</option></select>
+          </div>
+          <label class="interruptor"><input type="checkbox" role="switch" checked><span><strong>Modo mixto</strong><br><span class="peq suave">Activa si hablas en más de un idioma: detecto el idioma de cada tramo.</span></span></label>
+        </div>
+
+        <div class="pila-s">
+          <button class="boton boton-ancho" type="button" data-si="grabado archivo" data-ir="en-cola"><svg class="icono" aria-hidden="true"><use href="#i-ondas"/></svg>Analizar grabación</button>
+          <button class="boton boton-ancho" type="button" data-si="inicial denegado permiso grabando" disabled>Analizar grabación</button>
+          <p class="ayuda" data-si="inicial denegado">Graba o sube un audio para empezar.</p>
+          <button class="boton boton-ancho" type="button" data-si="en-cola procesando" aria-disabled="true"><span class="girador" aria-hidden="true"></span>Analizando…</button>
+          <button class="boton boton-ancho boton-secundario" type="button" data-si="resultado error" data-ir="inicial"><svg class="icono" aria-hidden="true"><use href="#i-micro"/></svg>Nueva grabación</button>
+          <button class="boton boton-ancho" type="button" data-si="motor-apagado" disabled aria-describedby="motivo-voz">Analizar grabación</button>
+          <div id="motivo-voz" class="motivo" data-si="motor-apagado"><svg class="icono" aria-hidden="true"><use href="#i-rayo"/></svg><div>El motor de IA está apagado. Puedes grabar ya; para analizar, enciéndelo (tarda 1–2 minutos). <a href="inicio.html#encendiendo">Encender ahora</a></div></div>
+        </div>
+      </section>
+
+      <!-- ===== Progreso y resultado ===== -->
+      <div class="pegajoso pila" aria-live="polite">
+        <section class="tarjeta resultado-vacio" data-si="inicial permiso grabando denegado grabado archivo motor-apagado" aria-label="Resultado">
+          <svg class="ilustracion" viewBox="0 0 120 120" aria-hidden="true">
+            <circle cx="60" cy="60" r="50" fill="var(--color-primario-suave)"/>
+            <g fill="var(--color-primario)"><rect x="30" y="52" width="6" height="16" rx="3"/><rect x="42" y="40" width="6" height="40" rx="3"/><rect x="54" y="30" width="6" height="60" rx="3"/><rect x="66" y="44" width="6" height="32" rx="3"/><rect x="78" y="36" width="6" height="48" rx="3"/></g>
+            <rect x="90" y="54" width="6" height="12" rx="3" fill="var(--color-acento)"/>
+          </svg>
+          <div class="pila-s">
+            <h2>Aquí verás tu transcripción y fluidez</h2>
+            <p class="peq">Palabras por minuto, pausas largas, muletillas resaltadas y nivel estimado.</p>
+          </div>
+        </section>
+
+        <section class="tarjeta tarjeta-protagonista pila" data-si="en-cola procesando" aria-label="Progreso del análisis">
+          <div class="motor-cabeza">
+            <span class="burbuja burbuja-acento" style="width:56px;height:56px;border-radius:18px"><svg class="icono icono-l" aria-hidden="true"><use href="#i-ondas"/></svg></span>
+            <div class="pila-s" style="flex:1">
+              <p class="motor-estado" data-si="en-cola"><span class="punto punto-encendiendo" aria-hidden="true"></span>En cola · posición 2</p>
+              <p class="motor-estado" data-si="procesando"><span class="punto punto-encendiendo" aria-hidden="true"></span>Analizando tu voz</p>
+              <p class="suave peq" role="status" data-si="en-cola">Hay otra persona usando el motor. Empezamos en cuanto termine.</p>
+              <p class="suave peq" role="status" data-si="procesando">Transcribiendo el audio. Un análisis de voz puede tardar uno o dos minutos.</p>
+            </div>
+            <p class="cronometro num" data-si="en-cola">0:08</p>
+            <p class="cronometro num" data-si="procesando">0:31</p>
+          </div>
+          <div class="progreso progreso-indeterminado" role="progressbar" aria-label="Analizando la grabación"><span></span></div>
+          <ol class="pasos">
+            <li class="hecho"><span class="marca-paso"><svg class="icono" aria-hidden="true"><use href="#i-check"/></svg></span>Audio enviado</li>
+            <li class="actual" data-si="en-cola"><span class="marca-paso" aria-hidden="true"></span>En cola (posición 2)</li>
+            <li class="hecho" data-si="procesando"><span class="marca-paso"><svg class="icono" aria-hidden="true"><use href="#i-check"/></svg></span>Turno asignado</li>
+            <li class="actual" data-si="procesando"><span class="marca-paso" aria-hidden="true"></span>Procesando: transcribiendo el audio</li>
+            <li data-si="en-cola"><span class="marca-paso" aria-hidden="true"></span>Procesando</li>
+            <li><span class="marca-paso" aria-hidden="true"></span>Resultado</li>
+          </ol>
+          <p class="aviso-sello"><svg class="icono" aria-hidden="true"><use href="#i-escudo"/></svg>El audio se borra en cuanto termina la transcripción.</p>
+        </section>
+
+        <div data-si="error" class="alerta alerta-error" role="alert">
+          <svg class="icono" aria-hidden="true"><use href="#i-alerta"/></svg>
+          <div><strong>No pude analizar la grabación</strong>El motor tardó demasiado en responder. El audio enviado ya se borró; tu grabación sigue en tu navegador para reintentar.
+            <div class="acciones"><button class="boton boton-secundario boton-peq" type="button" data-ir="en-cola"><svg class="icono" aria-hidden="true"><use href="#i-repetir"/></svg>Reintentar</button></div>
+          </div>
+        </div>
+
+        <!-- Resultado -->
+        <section class="tarjeta tarjeta-protagonista pila" data-si="resultado" aria-labelledby="res-voz">
+          <div class="fila entre">
+            <h2 id="res-voz">Resultado de la grabación</h2>
+            <span class="etiqueta-peq etiqueta-exito" style="background:var(--color-exito-fondo);color:var(--color-exito)"><svg class="icono" aria-hidden="true"><use href="#i-check"/></svg>Audio borrado</span>
+          </div>
+
+          <div class="pila-s">
+            <h3 class="peq">Transcripción</h3>
+            <p class="transcripcion" lang="es">Bueno, <mark class="muletilla">eh</mark>, me llamo Laura y estudio administración de empresas. <mark class="muletilla">Este</mark>, el año pasado hice unas prácticas en una empresa de logística y, <mark class="muletilla">o sea</mark>, aprendí muchísimo sobre cómo se organiza un almacén. Lo que más me gustó fue trabajar con el equipo internacional, porque todos los días teníamos reuniones en inglés, <span lang="en"><mark class="muletilla">like</mark>, every morning at nine we had a quick meeting</span>, y eso me obligó a hablar sin miedo. <mark class="muletilla">Eh</mark>, ahora me gustaría encontrar un trabajo donde pueda viajar.</p>
+            <p class="peq suave"><mark class="muletilla">resaltado</mark> = muletilla detectada</p>
+          </div>
+
+          <div class="pila-s">
+            <h3 class="peq">Fluidez</h3>
+            <div class="metricas">
+              <div class="metrica"><span class="valor num">118</span><span class="nombre">Palabras por minuto</span><span class="nota">mientras hablas</span></div>
+              <div class="metrica"><span class="valor num">46,8 <small>s</small></span><span class="nombre">Tiempo de habla</span><span class="nota">de 0:58 de audio</span></div>
+              <div class="metrica"><span class="valor num">6</span><span class="nombre">Pausas largas</span><span class="nota">6,2 por minuto · media 0,94 s · más de 0,5 s</span></div>
+              <div class="metrica"><span class="valor num">5</span><span class="nombre">Muletillas</span><span class="nota">eh, este, o sea, like</span></div>
+            </div>
+          </div>
+
+          <div class="pila-s">
+            <h3 class="peq" id="idiomas-tiempo">Idiomas por tiempo (modo mixto)</h3>
+            <div class="reparto" role="img" aria-labelledby="idiomas-tiempo" aria-describedby="reparto-txt"><span style="width:84.6%"></span><span style="width:15.4%"></span></div>
+            <p id="reparto-txt" class="fila peq"><span><span class="punto" style="display:inline-block;background:var(--color-primario)"></span> Español 84,6 %</span><span><span class="punto" style="display:inline-block;background:var(--color-primario-fuerte)"></span> Inglés 15,4 %</span></p>
+          </div>
+
+          <div class="tarjeta tarjeta-plana pila" style="padding:var(--espacio-4)">
+            <div class="nivel-cabeza">
+              <div class="anillo" role="img" aria-label="Nivel estimado B1, probabilidad 51,3 %">
+                <svg viewBox="0 0 132 132" aria-hidden="true"><circle class="pista" cx="66" cy="66" r="54" fill="none" stroke-width="12"/><circle class="arco" cx="66" cy="66" r="54" fill="none" stroke-width="12" stroke-dasharray="339.3" stroke-dashoffset="165.2"/></svg>
+                <span class="cifra">B1</span><span class="bajo num">51,3 %</span>
+              </div>
+              <div class="nivel-texto">
+                <p class="titulo-nivel">Nivel estimado del texto transcrito: B1 · Umbral</p>
+                <p class="suave peq">También es probable: <strong>B2</strong> (27,9 %). Idioma: español, detectado.</p>
+                <p class="aviso-sello" role="note"><svg class="icono" aria-hidden="true"><use href="#i-escudo"/></svg>Es una estimación del nivel del texto, no certifica el nivel de una persona.</p>
+              </div>
+            </div>
+            <details class="detalle"><summary><svg class="icono" aria-hidden="true"><use href="#i-grafico"/></svg>Ver probabilidad por nivel</summary>
+              <ul class="barras" aria-label="Probabilidad por nivel">
+                <li class="barra"><span class="n">A1</span><span class="pista" aria-hidden="true"><span class="relleno" style="width:1.2%"></span></span><span class="v">1,2 %</span></li>
+                <li class="barra"><span class="n">A2</span><span class="pista" aria-hidden="true"><span class="relleno" style="width:14.8%"></span></span><span class="v">14,8 %</span></li>
+                <li class="barra estimada"><span class="n">B1</span><span class="pista" aria-hidden="true"><span class="relleno" style="width:51.3%"></span></span><span class="v">51,3 %</span></li>
+                <li class="barra"><span class="n">B2</span><span class="pista" aria-hidden="true"><span class="relleno" style="width:27.9%"></span></span><span class="v">27,9 %</span></li>
+                <li class="barra"><span class="n">C1</span><span class="pista" aria-hidden="true"><span class="relleno" style="width:4.3%"></span></span><span class="v">4,3 %</span></li>
+                <li class="barra"><span class="n">C2</span><span class="pista" aria-hidden="true"><span class="relleno" style="width:0.5%"></span></span><span class="v">0,5 %</span></li>
+              </ul>
+            </details>
+          </div>
+          <div class="fila">
+            <a class="boton" href="practicar.html#elegidas"><svg class="icono" aria-hidden="true"><use href="#i-diana"/></svg>Practicar a nivel B1</a>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <nav class="nav-inferior" aria-label="Principal"><ul>
+    <li><a href="inicio.html"><svg class="icono" aria-hidden="true"><use href="#i-casa"/></svg>Inicio</a></li>
+    <li><a href="texto.html"><svg class="icono" aria-hidden="true"><use href="#i-texto"/></svg>Texto</a></li>
+    <li><a href="voz.html" aria-current="page"><svg class="icono" aria-hidden="true"><use href="#i-micro"/></svg>Voz</a></li>
+    <li><a href="practicar.html"><svg class="icono" aria-hidden="true"><use href="#i-diana"/></svg>Practicar</a></li>
+    <li><a href="acerca.html"><svg class="icono" aria-hidden="true"><use href="#i-info"/></svg>Acerca</a></li>
+  </ul></nav>
+</div></div>
+<script src="maqueta.js"></script>
+</body>
+</html>

@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analizar texto · Gapwise (maqueta)</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body data-estados="vacio:Vacío|escrito:Texto listo|cargando:Analizando|resultado:Resultado B2|avisos:Con avisos|sin-nivel:Sin nivel (inglés)|error:Error|motor-apagado:Motor apagado|encendiendo:Motor encendiendo"
+      data-nota="Analizar texto: escritorio a dos columnas (entrada | resultado); en móvil el resultado va debajo y la página se desplaza hasta él. Hoy el modelo no estima inglés: el selector lo marca «sin nivel».">
+<div class="marco"><div class="app">
+
+  <a class="solo-lector" href="#contenido">Saltar al contenido</a>
+  <header class="cabecera">
+    <a class="marca" href="inicio.html" aria-label="Gapwise, inicio"><svg aria-hidden="true"><use href="#logo"/></svg>gapwise</a>
+    <nav class="nav-principal" aria-label="Principal"><ul>
+      <li><a href="inicio.html"><svg class="icono" aria-hidden="true"><use href="#i-casa"/></svg>Inicio</a></li>
+      <li><a href="texto.html" aria-current="page"><svg class="icono" aria-hidden="true"><use href="#i-texto"/></svg>Texto</a></li>
+      <li><a href="voz.html"><svg class="icono" aria-hidden="true"><use href="#i-micro"/></svg>Voz</a></li>
+      <li><a href="practicar.html"><svg class="icono" aria-hidden="true"><use href="#i-diana"/></svg>Practicar</a></li>
+      <li><a href="acerca.html"><svg class="icono" aria-hidden="true"><use href="#i-info"/></svg>Acerca de</a></li>
+    </ul></nav>
+    <div class="cabecera-fin">
+      <a class="motor-pildora" href="inicio.html#apagado" data-si="motor-apagado"><span class="punto punto-apagado" aria-hidden="true"></span><span class="texto-largo">Motor de IA apagado</span><span class="texto-corto">Apagado</span></a>
+      <a class="motor-pildora" href="inicio.html#encendiendo" data-si="encendiendo"><span class="punto punto-encendiendo" aria-hidden="true"></span><span class="texto-largo">Encendiendo · 0:42</span><span class="texto-corto">0:42</span></a>
+      <a class="motor-pildora" href="inicio.html#listo" data-no="motor-apagado encendiendo"><span class="punto punto-listo" aria-hidden="true"></span><span class="texto-largo">Motor de IA listo</span><span class="texto-corto">Listo</span></a>
+      <button class="boton boton-fantasma boton-icono" type="button" aria-label="Salir"><svg class="icono" aria-hidden="true"><use href="#i-salir"/></svg></button>
+    </div>
+  </header>
+
+  <p class="franja-aviso" role="note"><svg class="icono" aria-hidden="true"><use href="#i-escudo"/></svg><span>Es una estimación del nivel del texto, no certifica el nivel de una persona. El audio se borra después de transcribirlo.</span></p>
+
+  <main class="contenido" id="contenido" tabindex="-1">
+    <div class="encabezado">
+      <span class="sobretitulo">Texto escrito</span>
+      <h1>Analizar un texto</h1>
+      <p>Escribe o pega un párrafo de 50 palabras o más. Cuanto más largo (hasta unas 380 palabras), más fiable.</p>
+    </div>
+
+    <div class="dos-columnas">
+      <!-- ===== Entrada ===== -->
+      <form class="tarjeta pila" aria-label="Texto a analizar">
+        <div class="pila-s">
+          <span class="etiqueta" id="ej-titulo"><svg class="icono" aria-hidden="true"><use href="#i-chispa"/></svg> Prueba con un ejemplo</span>
+          <div class="chips" role="group" aria-labelledby="ej-titulo">
+            <button class="chip" type="button" data-ir="escrito"><span class="idioma">es</span>Mi primer año fuera</button>
+            <button class="chip" type="button"><span class="idioma">fr</span>Une lettre à ma tante</button>
+            <button class="chip" type="button"><span class="idioma">de</span>Mein Wochenende</button>
+            <button class="chip" type="button"><span class="idioma">pt</span>A minha escola</button>
+            <button class="chip" type="button" data-ir="avisos"><span class="idioma">it</span>Il mio lavoro</button>
+            <button class="chip" type="button" data-ir="sin-nivel"><span class="idioma">en</span>A trip to the coast</button>
+          </div>
+        </div>
+
+        <div class="campo">
+          <label for="texto">Tu texto</label>
+          <textarea id="texto" class="area" data-si="vacio" maxlength="6000" placeholder="Por ejemplo: «El verano pasado viajé con mis amigos a…»" aria-describedby="contador"></textarea>
+          <textarea class="area" data-si="escrito cargando resultado error motor-apagado encendiendo" maxlength="6000" aria-label="Tu texto" lang="es">El año pasado decidí mudarme a otra ciudad para estudiar ingeniería. Al principio me costó mucho adaptarme, porque no conocía a nadie y echaba de menos a mi familia. Sin embargo, poco a poco fui haciendo amigos en la residencia y descubrí que la ciudad tenía muchas cosas interesantes: museos gratuitos, mercados los domingos y un río donde la gente sale a correr por las tardes. Si tuviera que dar un consejo a alguien en mi situación, le diría que no se encierre en su habitación y que acepte todas las invitaciones, aunque al principio le dé vergüenza. Hoy en día me siento como en casa y, aunque todavía extraño la comida de mi madre, no me arrepiento de haber tomado esta decisión, que me ha hecho más independiente y más seguro de mí mismo.</textarea>
+          <textarea class="area" data-si="avisos" aria-label="Tu texto" lang="it">Lavoro in un negozio di scarpe nel centro della città. Mi piace parlare con i clienti, ma a volte il lavoro è molto stancante perché sto in piedi tutto il giorno.</textarea>
+          <textarea class="area" data-si="sin-nivel" aria-label="Tu texto" lang="en">Last summer my family and I went on a trip to the coast. We stayed in a small hotel near the beach and every morning we had breakfast on the terrace while watching the boats. One day we rented bicycles and rode along the cliffs until we found a quiet village with a lighthouse. It was the best holiday I have had in years, and I would love to go back next year with my friends...</textarea>
+          <div id="contador" class="pila-s">
+            <div class="contador"><span data-si="vacio">0 palabras</span><span data-si="escrito cargando resultado error motor-apagado encendiendo"><strong class="num">142</strong> palabras</span><span data-si="avisos"><strong class="num">31</strong> palabras · <span style="color:var(--color-aviso)">mejor 50 o más</span></span><span data-si="sin-nivel"><strong class="num">118</strong> palabras</span><span class="num">El modelo lee ~380</span></div>
+            <div class="medidor-palabras" aria-hidden="true"><span data-si="vacio" style="width:0"></span><span data-si="escrito cargando resultado error motor-apagado encendiendo" style="width:37%"></span><span data-si="avisos" style="width:8%;background:var(--color-aviso-borde)"></span><span data-si="sin-nivel" style="width:31%"></span></div>
+          </div>
+        </div>
+
+        <fieldset class="segmentado">
+          <legend>Idioma del texto</legend>
+          <label><input type="radio" name="idioma" checked><svg class="icono" aria-hidden="true"><use href="#i-globo"/></svg>Detectar</label>
+          <label><input type="radio" name="idioma">Español</label>
+          <label><input type="radio" name="idioma">Alemán</label>
+          <label><input type="radio" name="idioma">Francés</label>
+          <label><input type="radio" name="idioma">Portugués</label>
+          <label><input type="radio" name="idioma">Italiano</label>
+          <label><input type="radio" name="idioma" aria-describedby="nota-en">Inglés <span class="marca-sin-nivel" id="nota-en">sin nivel</span></label>
+        </fieldset>
+        <p class="ayuda">«Sin nivel»: el motor actual no estima el nivel en ese idioma; verás el idioma y los avisos, pero ningún nivel.</p>
+
+        <div class="pila-s">
+          <button class="boton boton-ancho" type="button" data-si="escrito resultado avisos sin-nivel error" data-ir="cargando"><svg class="icono" aria-hidden="true"><use href="#i-grafico"/></svg>Analizar texto</button>
+          <button class="boton boton-ancho" type="button" data-si="vacio" disabled>Analizar texto</button>
+          <p class="ayuda" data-si="vacio">Escribe o pega un texto, o elige un ejemplo, para empezar.</p>
+          <button class="boton boton-ancho" type="button" data-si="cargando" aria-disabled="true"><span class="girador" aria-hidden="true"></span>Analizando…</button>
+          <button class="boton boton-ancho" type="button" data-si="motor-apagado encendiendo" disabled aria-describedby="motivo-texto">Analizar texto</button>
+          <div id="motivo-texto" class="motivo" data-si="motor-apagado"><svg class="icono" aria-hidden="true"><use href="#i-rayo"/></svg><div>El motor de IA está apagado. Enciéndelo para usar esta función (tarda 1–2 minutos). <a href="#" data-ir="encendiendo">Encender ahora</a></div></div>
+          <div class="motivo" data-si="encendiendo"><svg class="icono" aria-hidden="true"><use href="#i-reloj"/></svg><div>El motor de IA se está encendiendo (1–2 minutos). Esta función se activará sola cuando esté listo. <span class="num">· 0:42</span></div></div>
+        </div>
+      </form>
+
+      <!-- ===== Resultado ===== -->
+      <div class="pegajoso" aria-live="polite">
+        <section class="tarjeta resultado-vacio" data-si="vacio escrito motor-apagado encendiendo" aria-label="Resultado">
+          <svg class="ilustracion" viewBox="0 0 120 120" aria-hidden="true">
+            <circle cx="60" cy="60" r="48" fill="none" stroke="var(--color-barra-pista)" stroke-width="12"/>
+            <path d="M60 12a48 48 0 0 1 45 31" fill="none" stroke="var(--color-acento)" stroke-width="12" stroke-linecap="round"/>
+            <text x="60" y="70" text-anchor="middle" font-size="30" font-weight="800" fill="var(--color-texto-suave)" font-family="system-ui">?</text>
+          </svg>
+          <div class="pila-s">
+            <h2>Tu nivel aparecerá aquí</h2>
+            <p class="peq">Verás el nivel estimado (A1–C2), la probabilidad de cada nivel y los avisos del modelo.</p>
+          </div>
+        </section>
+
+        <section class="tarjeta tarjeta-protagonista pila" data-si="cargando" aria-busy="true" aria-label="Analizando">
+          <div class="nivel-cabeza">
+            <span class="esqueleto esq-circulo"></span>
+            <div class="pila-s"><span class="esqueleto esq-linea" style="width:60%;height:22px"></span><span class="esqueleto esq-linea" style="width:90%"></span><span class="esqueleto esq-linea" style="width:75%"></span></div>
+          </div>
+          <div class="pila-s"><span class="esqueleto esq-linea"></span><span class="esqueleto esq-linea"></span><span class="esqueleto esq-linea"></span><span class="esqueleto esq-linea"></span><span class="esqueleto esq-linea"></span><span class="esqueleto esq-linea"></span></div>
+          <p role="status" class="peq suave">Analizando el texto… suele tardar unos 5 segundos.</p>
+        </section>
+
+        <div data-si="error" class="alerta alerta-error" role="alert">
+          <svg class="icono" aria-hidden="true"><use href="#i-alerta"/></svg>
+          <div><strong>El motor tardó demasiado en responder</strong>Se agotó el tiempo de espera. Tu texto sigue aquí: prueba de nuevo en unos segundos.
+            <div class="acciones"><button class="boton boton-secundario boton-peq" type="button" data-ir="cargando"><svg class="icono" aria-hidden="true"><use href="#i-repetir"/></svg>Reintentar</button></div>
+          </div>
+        </div>
+
+        <!-- Resultado con nivel -->
+        <section class="tarjeta tarjeta-protagonista pila" data-si="resultado" aria-labelledby="res-titulo">
+          <div class="fila entre">
+            <h2 id="res-titulo">Resultado</h2>
+            <span class="etiqueta-peq etiqueta-primario"><svg class="icono" aria-hidden="true"><use href="#i-globo"/></svg>Español · detectado</span>
+          </div>
+          <div class="nivel-cabeza">
+            <div class="anillo" role="img" aria-label="Nivel estimado B2, probabilidad 58,2 %">
+              <svg viewBox="0 0 132 132" aria-hidden="true"><circle class="pista" cx="66" cy="66" r="54" fill="none" stroke-width="12"/><circle class="arco" cx="66" cy="66" r="54" fill="none" stroke-width="12" stroke-dasharray="339.3" stroke-dashoffset="141.8"/></svg>
+              <span class="cifra">B2</span><span class="bajo num">58,2 %</span>
+            </div>
+            <div class="nivel-texto">
+              <p class="titulo-nivel">Nivel estimado: B2 · Avanzado</p>
+              <p class="suave peq">También es probable: <strong>B1</strong> (24,6 %).</p>
+              <p class="aviso-sello" role="note"><svg class="icono" aria-hidden="true"><use href="#i-escudo"/></svg>Es una estimación del nivel del texto, no certifica el nivel de una persona.</p>
+            </div>
+          </div>
+          <ol class="escala" aria-label="Escala MCER">
+            <li>A1</li><li>A2</li><li class="vecino">B1</li><li class="estimado" aria-current="true">B2</li><li>C1</li><li>C2</li>
+          </ol>
+          <div class="pila-s">
+            <h3 class="peq" id="prob">Probabilidad por nivel</h3>
+            <ul class="barras" aria-labelledby="prob">
+              <li class="barra"><span class="n">A1</span><span class="pista" aria-hidden="true"><span class="relleno" style="width:0.4%"></span></span><span class="v">0,4 %</span></li>
+              <li class="barra"><span class="n">A2</span><span class="pista" aria-hidden="true"><span class="relleno" style="width:3.1%"></span></span><span class="v">3,1 %</span></li>
+              <li class="barra"><span class="n">B1</span><span class="pista" aria-hidden="true"><span class="relleno" style="width:24.6%"></span></span><span class="v">24,6 %</span></li>
+              <li class="barra estimada"><span class="n">B2</span><span class="pista" aria-hidden="true"><span class="relleno" style="width:58.2%"></span></span><span class="v">58,2 %<span class="solo-lector"> (nivel estimado)</span></span></li>
+              <li class="barra"><span class="n">C1</span><span class="pista" aria-hidden="true"><span class="relleno" style="width:12.9%"></span></span><span class="v">12,9 %</span></li>
+              <li class="barra"><span class="n">C2</span><span class="pista" aria-hidden="true"><span class="relleno" style="width:0.8%"></span></span><span class="v">0,8 %</span></li>
+            </ul>
+          </div>
+          <dl class="datos">
+            <div><dt>Idioma</dt><dd>Español<small>detectado, confianza 99,2 %</small></dd></div>
+            <div><dt>Palabras</dt><dd class="num">142<small>de ~380 que lee el modelo</small></dd></div>
+            <div><dt>Modelo</dt><dd>xlmr-multilingue<small>clasificador XLM-R</small></dd></div>
+          </dl>
+          <details class="detalle"><summary><svg class="icono" aria-hidden="true"><use href="#i-info"/></svg>Detalle técnico</summary>
+            <p class="peq suave">Nivel esperado (promedio ponderado, A1 = 0 … C2 = 5): <strong class="num">2,83</strong>. Niveles vecinos: B1.</p>
+          </details>
+          <div class="fila">
+            <a class="boton" href="practicar.html#elegidas"><svg class="icono" aria-hidden="true"><use href="#i-diana"/></svg>Practicar a nivel B2</a>
+            <button class="boton boton-secundario" type="button" data-ir="vacio">Analizar otro texto</button>
+          </div>
+        </section>
+
+        <!-- Resultado con avisos (italiano corto) -->
+        <section class="tarjeta tarjeta-protagonista pila" data-si="avisos" aria-labelledby="res-titulo-2">
+          <div class="fila entre">
+            <h2 id="res-titulo-2">Resultado</h2>
+            <span class="etiqueta-peq etiqueta-primario"><svg class="icono" aria-hidden="true"><use href="#i-globo"/></svg>Italiano · detectado</span>
+          </div>
+          <div class="nivel-cabeza">
+            <div class="anillo" role="img" aria-label="Nivel estimado B1, probabilidad 36,1 %">
+              <svg viewBox="0 0 132 132" aria-hidden="true"><circle class="pista" cx="66" cy="66" r="54" fill="none" stroke-width="12"/><circle class="arco" cx="66" cy="66" r="54" fill="none" stroke-width="12" stroke-dasharray="339.3" stroke-dashoffset="216.8"/></svg>
+              <span class="cifra">B1</span><span class="bajo num">36,1 %</span>
+            </div>
+            <div class="nivel-texto">
+              <p class="titulo-nivel">Nivel estimado: B1 · Umbral</p>
+              <p class="suave peq">También son probables: <strong>A2</strong> (27,4 %) y <strong>B2</strong> (22,0 %).</p>
+              <p class="aviso-sello" role="note"><svg class="icono" aria-hidden="true"><use href="#i-escudo"/></svg>Es una estimación del nivel del texto, no certifica el nivel de una persona.</p>
+            </div>
+          </div>
+          <div class="alerta alerta-aviso" role="status">
+            <svg class="icono" aria-hidden="true"><use href="#i-alerta"/></svg>
+            <div><strong>Toma este resultado con cautela (4 avisos)</strong>
+              <ul class="avisos-lista">
+                <li>El texto tiene solo 31 palabras. El modelo se entrenó sobre todo con textos más largos (de 100 a 600 palabras): con textos cortos el resultado es poco fiable.</li>
+                <li>En italiano el entrenamiento no tuvo textos de nivel B2, C1, C2: un texto de ese nivel saldrá como B1 o con poca seguridad.</li>
+                <li>En italiano hay pocos datos (806 textos): el resultado es orientativo.</li>
+                <li>El modelo está poco seguro: las probabilidades están repartidas entre varios niveles.</li>
+              </ul>
+            </div>
+          </div>
+          <ol class="escala" aria-label="Escala MCER">
+            <li>A1</li><li class="vecino">A2</li><li class="estimado" aria-current="true">B1</li><li class="vecino">B2</li><li>C1</li><li>C2</li>
+          </ol>
+          <ul class="barras" aria-label="Probabilidad por nivel">
+            <li class="barra"><span class="n">A1</span><span class="pista" aria-hidden="true"><span class="relleno" style="width:8.9%"></span></span><span class="v">8,9 %</span></li>
+            <li class="barra"><span class="n">A2</span><span class="pista" aria-hidden="true"><span class="relleno" style="width:27.4%"></span></span><span class="v">27,4 %</span></li>
+            <li class="barra estimada"><span class="n">B1</span><span class="pista" aria-hidden="true"><span class="relleno" style="width:36.1%"></span></span><span class="v">36,1 %<span class="solo-lector"> (nivel estimado)</span></span></li>
+            <li class="barra"><span class="n">B2</span><span class="pista" aria-hidden="true"><span class="relleno" style="width:22%"></span></span><span class="v">22,0 %</span></li>
+            <li class="barra"><span class="n">C1</span><span class="pista" aria-hidden="true"><span class="relleno" style="width:4.8%"></span></span><span class="v">4,8 %</span></li>
+            <li class="barra"><span class="n">C2</span><span class="pista" aria-hidden="true"><span class="relleno" style="width:0.8%"></span></span><span class="v">0,8 %</span></li>
+          </ul>
+          <dl class="datos">
+            <div><dt>Idioma</dt><dd>Italiano<small>detectado, confianza 97,5 %</small></dd></div>
+            <div><dt>Palabras</dt><dd class="num">31</dd></div>
+            <div><dt>Modelo</dt><dd>xlmr-multilingue</dd></div>
+          </dl>
+        </section>
+
+        <!-- Sin nivel (idioma no soportado) -->
+        <section class="tarjeta tarjeta-protagonista pila" data-si="sin-nivel" aria-labelledby="res-titulo-3">
+          <div class="fila entre">
+            <h2 id="res-titulo-3">Resultado</h2>
+            <span class="etiqueta-peq"><svg class="icono" aria-hidden="true"><use href="#i-globo"/></svg>Inglés · detectado</span>
+          </div>
+          <div class="sin-nivel">
+            <span class="burbuja"><svg class="icono icono-l" aria-hidden="true"><use href="#i-globo"/></svg></span>
+            <p class="titulo-nivel" style="font-family:var(--fuente-titulos);font-size:var(--texto-xl);font-weight:750">No pude estimar el nivel de este texto</p>
+            <p>Este modelo se entrenó con español, alemán, francés, portugués e italiano; no puede estimar el nivel de un texto en inglés.</p>
+            <p class="peq suave">No es un fallo tuyo ni del texto: preferimos no darte un nivel inventado. Prueba con un texto en otro de esos idiomas.</p>
+          </div>
+          <ol class="escala" aria-label="Escala MCER, sin nivel estimado"><li>A1</li><li>A2</li><li>B1</li><li>B2</li><li>C1</li><li>C2</li></ol>
+          <dl class="datos">
+            <div><dt>Idioma</dt><dd>Inglés<small>detectado, confianza 98,7 %</small></dd></div>
+            <div><dt>Palabras</dt><dd class="num">118</dd></div>
+            <div><dt>Modelo</dt><dd>xlmr-multilingue</dd></div>
+          </dl>
+          <p class="aviso-sello" role="note"><svg class="icono" aria-hidden="true"><use href="#i-escudo"/></svg>Es una estimación del nivel del texto, no certifica el nivel de una persona.</p>
+          <div class="fila"><button class="boton boton-secundario" type="button" data-ir="escrito"><svg class="icono" aria-hidden="true"><use href="#i-chispa"/></svg>Probar con un ejemplo en español</button></div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <nav class="nav-inferior" aria-label="Principal"><ul>
+    <li><a href="inicio.html"><svg class="icono" aria-hidden="true"><use href="#i-casa"/></svg>Inicio</a></li>
+    <li><a href="texto.html" aria-current="page"><svg class="icono" aria-hidden="true"><use href="#i-texto"/></svg>Texto</a></li>
+    <li><a href="voz.html"><svg class="icono" aria-hidden="true"><use href="#i-micro"/></svg>Voz</a></li>
+    <li><a href="practicar.html"><svg class="icono" aria-hidden="true"><use href="#i-diana"/></svg>Practicar</a></li>
+    <li><a href="acerca.html"><svg class="icono" aria-hidden="true"><use href="#i-info"/></svg>Acerca</a></li>
+  </ul></nav>
+</div></div>
+<script src="maqueta.js"></script>
+</body>
+</html>

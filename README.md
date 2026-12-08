@@ -1,5 +1,7 @@
 # gapwise-codigo
 
+> **Para instalar y ejecutar la app en otro computador, sigue [`INSTALACION.md`](INSTALACION.md).**
+
 Código de Gapwise:
 
 1. **Clasificador de nivel MCER (A1–C2)** en inglés (`roberta-base`, ya entrenado) y en 6 idiomas: inglés, español, alemán, francés, portugués e italiano (`xlm-roberta-base`, pendiente de entrenar en la T4).
@@ -18,37 +20,39 @@ Código de Gapwise:
 ## Estructura
 
 ```
-src/gapwise/
-  entorno.py        secreto, describir_gpu, carpeta_del_proyecto, ruta_datos, ruta_cache
-  contratos.py      modelos pydantic compartidos (perfil, ejercicio, práctica, voz)
-  nlp.py            spaCy y ERRANT cargados una sola vez
-  debilidades/      categorias.py (mapeo FCE y ERRANT), fce.py (perfiles desde FCE)
-  ejercicios/       llm.py, prompts.py, generador.py, verificar.py, calificar.py
-  idiomas.py        idiomas soportados, detección del idioma de un texto, muletillas por idioma
-  demo.py           demo web con Gradio
-  nivel/            estimador.py (interfaz EstimadorNivel y estimador provisional)
-                    datos.py (limpieza y partición sin fugas), metricas.py (métricas en %)
-                    clasico.py (líneas base), transformer.py (ajuste fino en T4)
-                    multi_datos.py, multi_clasico.py (6 idiomas), clasificar.py (texto propio)
-  voz/              transcribir.py (Whisper), fluidez.py
-notebooks/          gapwise_multilingue.ipynb, clasificador_nivel.ipynb, ejercicios_llm.ipynb
-tests/              pruebas en CPU con modelos falsos o diminutos
+backend/
+  src/gapwise/
+    dominio/           contratos.py, categorias.py (mapeo FCE y ERRANT), idiomas.py
+    servicios/
+      nivel/           estimador.py, datos.py, metricas.py, clasico.py, transformer.py,
+                       multi_datos.py, multi_clasico.py, clasificar.py
+      voz/             transcribir.py (Whisper), fluidez.py
+      ejercicios/      prompts.py, generador.py, verificar.py, calificar.py
+      debilidades/     fce.py (perfiles desde FCE)
+    infraestructura/   entorno.py, nlp.py (spaCy y ERRANT), llm.py (Qwen3)
+    api/               pasarela/, motor/, comun/, esquemas.py, demo.py (Gradio)
+  tests/               pruebas en CPU con modelos falsos o diminutos
+  pyproject.toml
+frontend/              interfaz web (React + Vite + TypeScript)
+scripts/               levantar_local.ps1 (arranca la app en el PC)
+notebooks/             gapwise_multilingue.ipynb, clasificador_nivel.ipynb, ejercicios_llm.ipynb
+docs/
 ```
 
 ## Instalación local (CPU)
 
 ```powershell
 python -m venv .venv
-.venv\Scripts\python.exe -m pip install -e ".[dev]"
+.venv\Scripts\python.exe -m pip install -e "backend[dev]"
 .venv\Scripts\python.exe -m spacy download en_core_web_sm
-.venv\Scripts\python.exe -m pytest
+.venv\Scripts\python.exe -m pytest backend
 ```
 
 Las pruebas no necesitan GPU. La prueba marcada `datos` usa FCE y se salta si no lo encuentra.
 
 ## Kaggle o Colab con T4
 
-Abre `notebooks/ejercicios_llm.ipynb`. La primera celda clona este repositorio, lo instala con `pip install -e ".[gpu]"` y descarga el modelo de spaCy.
+Abre `notebooks/ejercicios_llm.ipynb`. La primera celda clona este repositorio, lo instala con `pip install -e "backend[gpu]"` y descarga el modelo de spaCy.
 
 - **Kaggle:** *Settings › Accelerator › GPU T4 x2* e *Internet: on*. Sube los datos como un dataset privado llamado `gapwise-datos`, con la carpeta `_fce-released-dataset-1.1/` y `dataframe_CEFR_consolidated.csv`. Si el repo es privado, agrega el secreto `GITHUB_TOKEN`.
 - **Colab:** *Entorno de ejecución › T4 GPU*. Los datos van en `MyDrive/Gapwise`.
@@ -59,11 +63,11 @@ Dónde busca los datos `ruta_datos()`: la variable `GAPWISE_DATOS` si existe; si
 ## Uso
 
 ```python
-from gapwise.debilidades import fce
-from gapwise.ejercicios.llm import QwenLocal
-from gapwise.ejercicios.generador import Generador
-from gapwise.ejercicios.calificar import calificar
-from gapwise.nivel import EstimadorTfidf
+from gapwise.servicios.debilidades import fce
+from gapwise.infraestructura.llm import QwenLocal
+from gapwise.servicios.ejercicios.generador import Generador
+from gapwise.servicios.ejercicios.calificar import calificar
+from gapwise.servicios.nivel import EstimadorTfidf
 
 perfiles = list(fce.perfiles_de_split("dev"))
 gen = Generador(QwenLocal(), estimador=EstimadorTfidf.entrenar_o_cargar())
@@ -144,13 +148,13 @@ El transformer XLM-R se entrena al correr el notebook en Kaggle. El español sal
 **Clasificar en cualquier idioma desde la terminal:**
 
 ```powershell
-.venv\Scripts\python.exe -m gapwise.nivel.clasificar --modelo modelos/clasificador_multilingue --idioma auto "Ayer fui al parque con mis amigos."
+.venv\Scripts\python.exe -m gapwise.servicios.nivel.clasificar --modelo modelos/clasificador_multilingue --idioma auto "Ayer fui al parque con mis amigos."
 ```
 
 **Voz desde Python:**
 
 ```python
-from gapwise.voz.transcribir import TranscriptorWhisper, analizar_audio
+from gapwise.servicios.voz.transcribir import TranscriptorWhisper, analizar_audio
 tr = TranscriptorWhisper("large-v3")          # en CPU: TranscriptorWhisper("small")
 r = analizar_audio(tr, "grabacion.m4a", idioma="auto", modo_mixto=True, borrar_audio=True)
 r["transcripcion"].texto, r["idioma"], r["fluidez"]

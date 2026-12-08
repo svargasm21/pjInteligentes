@@ -1,0 +1,1983 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Gapwise (pasarela)",
+    "description": "API que ve el navegador. Valida y reenvía al motor de IA.",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/acceso": {
+      "post": {
+        "tags": [
+          "acceso"
+        ],
+        "summary": "Entrar con el código de acceso",
+        "operationId": "acceso_api_acceso_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SolicitudAcceso"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Códigos: codigo_invalido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Códigos: demasiados_intentos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Códigos: origen_invalido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Códigos: entrada_invalida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Códigos: cuerpo_grande",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sesion": {
+      "get": {
+        "tags": [
+          "acceso"
+        ],
+        "summary": "¿Hay una sesión válida? (no usa el motor)",
+        "operationId": "sesion_api_sesion_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EstadoSesion"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/salir": {
+      "post": {
+        "tags": [
+          "acceso"
+        ],
+        "summary": "Cerrar la sesión (no usa el motor)",
+        "operationId": "salir_api_salir_post",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "403": {
+            "description": "Códigos: origen_invalido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/salud": {
+      "get": {
+        "tags": [
+          "estado"
+        ],
+        "summary": "Estado del servicio (no despierta la GPU ni devuelve la URL del motor)",
+        "operationId": "salud_api_salud_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EstadoServicio"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/motor/encender": {
+      "post": {
+        "tags": [
+          "estado"
+        ],
+        "summary": "Encender Motor",
+        "operationId": "encender_motor_api_motor_encender_post",
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EstadoServicio"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "El motor ya estaba listo.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EstadoServicio"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Códigos: sin_sesion",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Códigos: origen_invalido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Códigos: motor_apagado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/idiomas": {
+      "get": {
+        "tags": [
+          "catalogos"
+        ],
+        "summary": "Idiomas",
+        "operationId": "idiomas_api_idiomas_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/IdiomaInfo"
+                  },
+                  "type": "array",
+                  "title": "Response Idiomas Api Idiomas Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/debilidades": {
+      "get": {
+        "tags": [
+          "catalogos"
+        ],
+        "summary": "Debilidades",
+        "operationId": "debilidades_api_debilidades_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CategoriaInfo"
+                  },
+                  "type": "array",
+                  "title": "Response Debilidades Api Debilidades Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ejemplos": {
+      "get": {
+        "tags": [
+          "catalogos"
+        ],
+        "summary": "Ejemplos",
+        "operationId": "ejemplos_api_ejemplos_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/TextoEjemplo"
+                  },
+                  "type": "array",
+                  "title": "Response Ejemplos Api Ejemplos Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/nivel": {
+      "post": {
+        "tags": [
+          "analisis"
+        ],
+        "summary": "Estimar el nivel de un texto (síncrono)",
+        "operationId": "nivel_api_nivel_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SolicitudNivel"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultadoNivel"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Códigos: entrada_invalida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Códigos: cuerpo_grande",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Códigos: sin_sesion",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Códigos: origen_invalido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Códigos: motor_encendiendo, motor_apagado, modelo_no_disponible, motor_ocupado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Códigos: error_motor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Códigos: tiempo_agotado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/voz": {
+      "post": {
+        "tags": [
+          "analisis"
+        ],
+        "summary": "Analizar un audio (crea un trabajo; el audio no se conserva)",
+        "operationId": "voz_api_voz_post",
+        "parameters": [
+          {
+            "name": "idioma",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "en",
+                    "es",
+                    "de",
+                    "fr",
+                    "pt",
+                    "it"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "const": "auto",
+                  "type": "string"
+                }
+              ],
+              "default": "auto",
+              "title": "Idioma"
+            }
+          },
+          {
+            "name": "modo_mixto",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Modo Mixto"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrabajoCreado"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Códigos: trabajo_en_curso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Códigos: audio_grande",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Códigos: audio_formato",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Códigos: entrada_invalida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Códigos: sin_sesion",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Códigos: origen_invalido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Códigos: motor_encendiendo, motor_apagado, modelo_no_disponible, motor_ocupado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Códigos: error_motor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Códigos: tiempo_agotado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "description": "Audio binario (webm, ogg, mp4, mpeg, wav), hasta 10 MB.",
+          "content": {
+            "audio/webm": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            },
+            "audio/ogg": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            },
+            "audio/mp4": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            },
+            "audio/mpeg": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            },
+            "audio/wav": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            },
+            "audio/x-wav": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/practica": {
+      "post": {
+        "tags": [
+          "analisis"
+        ],
+        "summary": "Generar ejercicios (crea un trabajo)",
+        "operationId": "practica_api_practica_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SolicitudPractica"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrabajoCreado"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Códigos: trabajo_en_curso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Códigos: entrada_invalida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Códigos: cuerpo_grande",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Códigos: sin_sesion",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Códigos: origen_invalido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Códigos: motor_encendiendo, motor_apagado, modelo_no_disponible, motor_ocupado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Códigos: error_motor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Códigos: tiempo_agotado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/trabajos/{id}": {
+      "get": {
+        "tags": [
+          "analisis"
+        ],
+        "summary": "Consultar un trabajo (sondeo cada 2 s)",
+        "operationId": "trabajo_api_trabajos__id__get",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EstadoTrabajo"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Códigos: entrada_invalida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Códigos: sin_sesion",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Códigos: trabajo_no_encontrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Códigos: motor_apagado, motor_encendiendo",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Códigos: error_motor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Códigos: tiempo_agotado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/calificar": {
+      "post": {
+        "tags": [
+          "analisis"
+        ],
+        "summary": "Calificar la respuesta a un ejercicio (síncrono)",
+        "operationId": "calificar_api_calificar_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SolicitudCalificar"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Resultado"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Códigos: entrada_invalida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Códigos: cuerpo_grande",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Códigos: sin_sesion",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Códigos: origen_invalido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Códigos: motor_encendiendo, motor_apagado, modelo_no_disponible, motor_ocupado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Códigos: error_motor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Códigos: tiempo_agotado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorApi"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CategoriaInfo": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "enum": [
+              "tiempos_verbales",
+              "forma_verbal",
+              "concordancia",
+              "articulos_determinantes",
+              "preposiciones",
+              "eleccion_palabra",
+              "orden_palabras",
+              "ortografia",
+              "puntuacion"
+            ],
+            "title": "Id"
+          },
+          "etiqueta_es": {
+            "type": "string",
+            "title": "Etiqueta Es"
+          },
+          "descripcion_es": {
+            "type": "string",
+            "title": "Descripcion Es"
+          },
+          "desaconsejada": {
+            "type": "boolean",
+            "title": "Desaconsejada"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "etiqueta_es",
+          "descripcion_es",
+          "desaconsejada"
+        ],
+        "title": "CategoriaInfo"
+      },
+      "Ejercicio": {
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "completar",
+              "corregir"
+            ],
+            "title": "Tipo"
+          },
+          "instruccion_es": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Instruccion Es"
+          },
+          "enunciado": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Enunciado"
+          },
+          "respuestas_validas": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Respuestas Validas"
+          },
+          "explicacion_es": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Explicacion Es"
+          },
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "debilidad": {
+            "type": "string",
+            "enum": [
+              "tiempos_verbales",
+              "forma_verbal",
+              "concordancia",
+              "articulos_determinantes",
+              "preposiciones",
+              "eleccion_palabra",
+              "orden_palabras",
+              "ortografia",
+              "puntuacion"
+            ],
+            "title": "Debilidad"
+          },
+          "frase_del_usuario": {
+            "type": "boolean",
+            "title": "Frase Del Usuario",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "tipo",
+          "instruccion_es",
+          "enunciado",
+          "respuestas_validas",
+          "explicacion_es",
+          "id",
+          "debilidad"
+        ],
+        "title": "Ejercicio"
+      },
+      "ErrorApi": {
+        "properties": {
+          "codigo": {
+            "type": "string",
+            "title": "Codigo"
+          },
+          "mensaje": {
+            "type": "string",
+            "title": "Mensaje"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "codigo",
+          "mensaje"
+        ],
+        "title": "ErrorApi"
+      },
+      "EstadoServicio": {
+        "properties": {
+          "motor": {
+            "type": "string",
+            "enum": [
+              "apagado",
+              "encendiendo",
+              "listo"
+            ],
+            "title": "Motor"
+          },
+          "mensaje": {
+            "type": "string",
+            "title": "Mensaje"
+          },
+          "puede_encender": {
+            "type": "boolean",
+            "title": "Puede Encender"
+          },
+          "funciones": {
+            "$ref": "#/components/schemas/Funciones"
+          },
+          "idiomas_nivel": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "en",
+                "es",
+                "de",
+                "fr",
+                "pt",
+                "it"
+              ]
+            },
+            "type": "array",
+            "title": "Idiomas Nivel"
+          },
+          "encendiendo_desde_s": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Encendiendo Desde S"
+          },
+          "comprobado": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Comprobado"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "motor",
+          "mensaje",
+          "puede_encender",
+          "funciones",
+          "idiomas_nivel",
+          "comprobado"
+        ],
+        "title": "EstadoServicio"
+      },
+      "EstadoSesion": {
+        "properties": {
+          "activa": {
+            "type": "boolean",
+            "title": "Activa"
+          },
+          "expira": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expira"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "activa"
+        ],
+        "title": "EstadoSesion"
+      },
+      "EstadoTrabajo": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "voz",
+              "practica"
+            ],
+            "title": "Tipo"
+          },
+          "estado": {
+            "type": "string",
+            "enum": [
+              "en_cola",
+              "procesando",
+              "listo",
+              "error"
+            ],
+            "title": "Estado"
+          },
+          "posicion": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Posicion"
+          },
+          "progreso": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Progreso"
+          },
+          "segundos": {
+            "type": "number",
+            "title": "Segundos",
+            "default": 0.0
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ErrorApi"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "voz": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ResultadoVoz"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "practica": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Practica"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "tipo",
+          "estado"
+        ],
+        "title": "EstadoTrabajo"
+      },
+      "Funciones": {
+        "properties": {
+          "texto": {
+            "type": "boolean",
+            "title": "Texto"
+          },
+          "voz": {
+            "type": "boolean",
+            "title": "Voz"
+          },
+          "practica": {
+            "type": "boolean",
+            "title": "Practica"
+          },
+          "calificar": {
+            "type": "boolean",
+            "title": "Calificar"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "texto",
+          "voz",
+          "practica",
+          "calificar"
+        ],
+        "title": "Funciones"
+      },
+      "IdiomaInfo": {
+        "properties": {
+          "codigo": {
+            "type": "string",
+            "enum": [
+              "en",
+              "es",
+              "de",
+              "fr",
+              "pt",
+              "it"
+            ],
+            "title": "Codigo"
+          },
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "codigo",
+          "nombre"
+        ],
+        "title": "IdiomaInfo"
+      },
+      "MedidasFluidez": {
+        "properties": {
+          "tiempo_habla_s": {
+            "type": "number",
+            "title": "Tiempo Habla S"
+          },
+          "palabras": {
+            "type": "integer",
+            "title": "Palabras"
+          },
+          "muletillas": {
+            "type": "integer",
+            "title": "Muletillas"
+          },
+          "pausas_largas": {
+            "type": "integer",
+            "title": "Pausas Largas"
+          },
+          "pausas_largas_por_minuto": {
+            "type": "number",
+            "title": "Pausas Largas Por Minuto"
+          },
+          "pausa_media_s": {
+            "type": "number",
+            "title": "Pausa Media S"
+          },
+          "palabras_por_minuto": {
+            "type": "number",
+            "title": "Palabras Por Minuto"
+          },
+          "umbral_pausa_s": {
+            "type": "number",
+            "title": "Umbral Pausa S"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "tiempo_habla_s",
+          "palabras",
+          "muletillas",
+          "pausas_largas",
+          "pausas_largas_por_minuto",
+          "pausa_media_s",
+          "palabras_por_minuto",
+          "umbral_pausa_s"
+        ],
+        "title": "MedidasFluidez"
+      },
+      "MetadatosPractica": {
+        "properties": {
+          "modelo": {
+            "type": "string",
+            "title": "Modelo"
+          },
+          "modo": {
+            "type": "string",
+            "enum": [
+              "personalizado",
+              "generico"
+            ],
+            "title": "Modo",
+            "default": "personalizado"
+          },
+          "llamadas_llm": {
+            "type": "integer",
+            "title": "Llamadas Llm",
+            "default": 0
+          },
+          "segundos": {
+            "type": "number",
+            "title": "Segundos",
+            "default": 0.0
+          },
+          "descartados": {
+            "type": "integer",
+            "title": "Descartados",
+            "default": 0
+          },
+          "nivel_ejercicios": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nivel Ejercicios"
+          },
+          "errores": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Errores"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "modelo"
+        ],
+        "title": "MetadatosPractica"
+      },
+      "Palabra": {
+        "properties": {
+          "texto": {
+            "type": "string",
+            "title": "Texto"
+          },
+          "inicio": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Inicio"
+          },
+          "fin": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Fin"
+          },
+          "es_muletilla": {
+            "type": "boolean",
+            "title": "Es Muletilla",
+            "default": false
+          },
+          "probabilidad": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Probabilidad"
+          },
+          "idioma": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Idioma"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "texto",
+          "inicio",
+          "fin"
+        ],
+        "title": "Palabra"
+      },
+      "Practica": {
+        "properties": {
+          "perfil_id": {
+            "type": "string",
+            "title": "Perfil Id"
+          },
+          "nivel": {
+            "type": "string",
+            "enum": [
+              "A1",
+              "A2",
+              "B1",
+              "B2",
+              "C1",
+              "C2"
+            ],
+            "title": "Nivel"
+          },
+          "ejercicios": {
+            "items": {
+              "$ref": "#/components/schemas/Ejercicio"
+            },
+            "type": "array",
+            "title": "Ejercicios"
+          },
+          "metadatos": {
+            "$ref": "#/components/schemas/MetadatosPractica"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "perfil_id",
+          "nivel",
+          "ejercicios",
+          "metadatos"
+        ],
+        "title": "Practica"
+      },
+      "Resultado": {
+        "properties": {
+          "correcta": {
+            "type": "boolean",
+            "title": "Correcta"
+          },
+          "retroalimentacion_es": {
+            "type": "string",
+            "title": "Retroalimentacion Es"
+          },
+          "respuesta_esperada": {
+            "type": "string",
+            "title": "Respuesta Esperada"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "correcta",
+          "retroalimentacion_es",
+          "respuesta_esperada"
+        ],
+        "title": "Resultado"
+      },
+      "ResultadoNivel": {
+        "properties": {
+          "nivel": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "A1",
+                  "A2",
+                  "B1",
+                  "B2",
+                  "C1",
+                  "C2"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nivel"
+          },
+          "vecinos": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "A1",
+                "A2",
+                "B1",
+                "B2",
+                "C1",
+                "C2"
+              ]
+            },
+            "type": "array",
+            "title": "Vecinos"
+          },
+          "probabilidades": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "propertyNames": {
+              "enum": [
+                "A1",
+                "A2",
+                "B1",
+                "B2",
+                "C1",
+                "C2"
+              ]
+            },
+            "type": "object",
+            "title": "Probabilidades"
+          },
+          "nivel_esperado": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nivel Esperado"
+          },
+          "palabras": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Palabras"
+          },
+          "idioma": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "en",
+                  "es",
+                  "de",
+                  "fr",
+                  "pt",
+                  "it"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Idioma"
+          },
+          "idioma_detectado": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "en",
+                  "es",
+                  "de",
+                  "fr",
+                  "pt",
+                  "it"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Idioma Detectado"
+          },
+          "confianza_idioma": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confianza Idioma"
+          },
+          "estimador": {
+            "type": "string",
+            "title": "Estimador"
+          },
+          "avisos": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Avisos"
+          },
+          "aviso_estimacion": {
+            "type": "string",
+            "title": "Aviso Estimacion",
+            "default": "Es una estimación del nivel del texto, no certifica el nivel de una persona."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "palabras",
+          "estimador"
+        ],
+        "title": "ResultadoNivel"
+      },
+      "ResultadoVoz": {
+        "properties": {
+          "transcripcion": {
+            "$ref": "#/components/schemas/Transcripcion"
+          },
+          "fluidez": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MedidasFluidez"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "idiomas_por_tiempo": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Idiomas Por Tiempo"
+          },
+          "nivel": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ResultadoNivel"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "avisos": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Avisos"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "transcripcion"
+        ],
+        "title": "ResultadoVoz"
+      },
+      "Segmento": {
+        "properties": {
+          "texto": {
+            "type": "string",
+            "title": "Texto"
+          },
+          "inicio": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Inicio"
+          },
+          "fin": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Fin"
+          },
+          "idioma": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Idioma"
+          },
+          "prob_idioma": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prob Idioma"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "texto",
+          "inicio",
+          "fin"
+        ],
+        "title": "Segmento",
+        "description": "Un tramo de habla continuo según Whisper, con el idioma detectado en ese tramo."
+      },
+      "SolicitudAcceso": {
+        "properties": {
+          "codigo": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Codigo"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "codigo"
+        ],
+        "title": "SolicitudAcceso"
+      },
+      "SolicitudCalificar": {
+        "properties": {
+          "ejercicio": {
+            "$ref": "#/components/schemas/Ejercicio"
+          },
+          "respuesta": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Respuesta"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ejercicio",
+          "respuesta"
+        ],
+        "title": "SolicitudCalificar"
+      },
+      "SolicitudNivel": {
+        "properties": {
+          "texto": {
+            "type": "string",
+            "maxLength": 6000,
+            "minLength": 1,
+            "title": "Texto"
+          },
+          "idioma": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "en",
+                  "es",
+                  "de",
+                  "fr",
+                  "pt",
+                  "it"
+                ]
+              },
+              {
+                "type": "string",
+                "const": "auto"
+              }
+            ],
+            "title": "Idioma",
+            "default": "auto"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "texto"
+        ],
+        "title": "SolicitudNivel"
+      },
+      "SolicitudPractica": {
+        "properties": {
+          "categorias": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "tiempos_verbales",
+                "forma_verbal",
+                "concordancia",
+                "articulos_determinantes",
+                "preposiciones",
+                "eleccion_palabra",
+                "orden_palabras",
+                "ortografia",
+                "puntuacion"
+              ]
+            },
+            "type": "array",
+            "maxItems": 3,
+            "title": "Categorias"
+          },
+          "nivel": {
+            "type": "string",
+            "enum": [
+              "A1",
+              "A2",
+              "B1",
+              "B2",
+              "C1",
+              "C2"
+            ],
+            "title": "Nivel"
+          },
+          "modo": {
+            "type": "string",
+            "enum": [
+              "personalizado",
+              "generico"
+            ],
+            "title": "Modo",
+            "default": "personalizado"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "categorias",
+          "nivel"
+        ],
+        "title": "SolicitudPractica",
+        "description": "Con `modo=\"generico\"` las categorías se ignoran (la lista puede ir vacía); con\n`modo=\"personalizado\"` hay que elegir entre 1 y 3, sin repetir."
+      },
+      "TextoEjemplo": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "idioma": {
+            "type": "string",
+            "enum": [
+              "en",
+              "es",
+              "de",
+              "fr",
+              "pt",
+              "it"
+            ],
+            "title": "Idioma"
+          },
+          "titulo": {
+            "type": "string",
+            "title": "Titulo"
+          },
+          "texto": {
+            "type": "string",
+            "title": "Texto"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "idioma",
+          "titulo",
+          "texto"
+        ],
+        "title": "TextoEjemplo"
+      },
+      "TrabajoCreado": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "voz",
+              "practica"
+            ],
+            "title": "Tipo"
+          },
+          "estado": {
+            "type": "string",
+            "enum": [
+              "en_cola",
+              "procesando",
+              "listo",
+              "error"
+            ],
+            "title": "Estado"
+          },
+          "posicion": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Posicion"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "tipo",
+          "estado",
+          "posicion"
+        ],
+        "title": "TrabajoCreado"
+      },
+      "Transcripcion": {
+        "properties": {
+          "texto": {
+            "type": "string",
+            "title": "Texto"
+          },
+          "palabras": {
+            "items": {
+              "$ref": "#/components/schemas/Palabra"
+            },
+            "type": "array",
+            "title": "Palabras"
+          },
+          "idioma": {
+            "type": "string",
+            "title": "Idioma",
+            "default": "en"
+          },
+          "prob_idioma": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prob Idioma"
+          },
+          "probabilidades_idioma": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Probabilidades Idioma"
+          },
+          "segmentos": {
+            "items": {
+              "$ref": "#/components/schemas/Segmento"
+            },
+            "type": "array",
+            "title": "Segmentos"
+          },
+          "duracion_audio": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duracion Audio"
+          },
+          "motor": {
+            "type": "string",
+            "title": "Motor",
+            "default": "desconocido"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "texto"
+        ],
+        "title": "Transcripcion"
+      }
+    }
+  }
+}

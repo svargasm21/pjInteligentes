@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquetas · Gapwise</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body data-indice="no" data-nota="Abre cada pantalla y usa «Estado» para recorrer sus estados. «Tema» compara claro y oscuro; «Móvil 360 px» simula el teléfono. Esta barra no forma parte del diseño.">
+<div class="marco"><div class="app">
+  <main class="indice">
+    <header class="pila">
+      <span class="marca" style="font-size:1.6rem"><svg aria-hidden="true" style="width:40px;height:40px"><use href="#logo"/></svg>gapwise</span>
+      <span class="sobretitulo">Rediseño v1 · maquetas para aprobar</span>
+      <h1>Moderno y cálido: un cuaderno de idiomas con un laboratorio detrás</h1>
+      <p class="suave" style="max-width:65ch;font-size:var(--texto-l)">Fondo crema, tarjetas redondeadas, violeta tinta como marca y mandarina para los logros. El nivel A1–C2 es el protagonista de cada resultado, siempre con su aviso de estimación y los datos que lo respaldan. Claro y oscuro automáticos.</p>
+    </header>
+
+    <section class="pila" aria-labelledby="pantallas">
+      <h2 id="pantallas">Pantallas</h2>
+      <div class="indice-lista">
+        <article class="tarjeta pila-s">
+          <span class="burbuja"><svg class="icono icono-l" aria-hidden="true"><use href="#i-candado"/></svg></span>
+          <h3><a href="codigo.html">1. Código de acceso</a></h3>
+          <p class="peq suave">Portada de marca + formulario.</p>
+          <div class="estados"><a href="codigo.html#vacio">Vacío</a><a href="codigo.html#comprobando">Comprobando</a><a href="codigo.html#invalido">Incorrecto</a><a href="codigo.html#demasiados">Demasiados intentos</a><a href="codigo.html#sin-conexion">Sin conexión</a></div>
+        </article>
+        <article class="tarjeta pila-s">
+          <span class="burbuja"><svg class="icono icono-l" aria-hidden="true"><use href="#i-birrete"/></svg></span>
+          <h3><a href="acerca.html">2. Acerca de / Para el jurado</a></h3>
+          <p class="peq suave">«Para el jurado» primero, cifras con IC 95 %.</p>
+          <div class="estados"><a href="acerca.html#sesion">Con sesión</a><a href="acerca.html#publico">Público</a></div>
+        </article>
+        <article class="tarjeta pila-s">
+          <span class="burbuja"><svg class="icono icono-l" aria-hidden="true"><use href="#i-casa"/></svg></span>
+          <h3><a href="inicio.html">3. Inicio</a></h3>
+          <p class="peq suave">Tarjeta del motor de IA + tres actividades.</p>
+          <div class="estados"><a href="inicio.html#apagado">Apagado</a><a href="inicio.html#encendiendo">Encendiendo</a><a href="inicio.html#listo">Listo</a><a href="inicio.html#comprobando">Comprobando</a><a href="inicio.html#error">Error</a></div>
+        </article>
+        <article class="tarjeta pila-s">
+          <span class="burbuja"><svg class="icono icono-l" aria-hidden="true"><use href="#i-texto"/></svg></span>
+          <h3><a href="texto.html">4. Analizar texto</a></h3>
+          <p class="peq suave">Entrada | resultado con anillo de nivel y barras.</p>
+          <div class="estados"><a href="texto.html#vacio">Vacío</a><a href="texto.html#cargando">Analizando</a><a href="texto.html#resultado">Resultado</a><a href="texto.html#avisos">Avisos</a><a href="texto.html#sin-nivel">Sin nivel</a><a href="texto.html#error">Error</a><a href="texto.html#motor-apagado">Motor apagado</a></div>
+        </article>
+        <article class="tarjeta pila-s">
+          <span class="burbuja burbuja-acento"><svg class="icono icono-l" aria-hidden="true"><use href="#i-micro"/></svg></span>
+          <h3><a href="voz.html">5. Analizar voz</a></h3>
+          <p class="peq suave">Grabador grande, espera con cola y cronómetro, muletillas resaltadas.</p>
+          <div class="estados"><a href="voz.html#inicial">Inicial</a><a href="voz.html#grabando">Grabando</a><a href="voz.html#denegado">Sin permiso</a><a href="voz.html#en-cola">En cola</a><a href="voz.html#procesando">Procesando</a><a href="voz.html#resultado">Resultado</a><a href="voz.html#error">Error</a></div>
+        </article>
+        <article class="tarjeta pila-s">
+          <span class="burbuja burbuja-exito"><svg class="icono icono-l" aria-hidden="true"><use href="#i-diana"/></svg></span>
+          <h3><a href="practicar.html">6. Practicar</a></h3>
+          <p class="peq suave">Tres pasos, tarjetas de tema, ejercicios con feedback.</p>
+          <div class="estados"><a href="practicar.html#configurar">Sin elegir</a><a href="practicar.html#maximo">Tope 3</a><a href="practicar.html#generando">Generando</a><a href="practicar.html#resultado">Ejercicios</a><a href="practicar.html#desarrollo">Modo desarrollo</a><a href="practicar.html#motor-apagado">Motor apagado</a></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="tarjeta pila" aria-labelledby="paleta">
+      <h2 id="paleta">Paleta (cambia con el tema)</h2>
+      <div class="muestras">
+        <div class="muestra"><i style="background:var(--color-fondo)"></i>Fondo</div>
+        <div class="muestra"><i style="background:var(--color-superficie)"></i>Superficie</div>
+        <div class="muestra"><i style="background:var(--color-texto)"></i>Texto</div>
+        <div class="muestra"><i style="background:var(--color-primario)"></i>Primario</div>
+        <div class="muestra"><i style="background:var(--color-primario-suave)"></i>Primario suave</div>
+        <div class="muestra"><i style="background:var(--color-acento)"></i>Acento</div>
+        <div class="muestra"><i style="background:var(--color-exito-borde)"></i>Éxito</div>
+        <div class="muestra"><i style="background:var(--color-error-borde)"></i>Error</div>
+        <div class="muestra"><i style="background:var(--color-aviso-fondo)"></i>Aviso</div>
+      </div>
+      <p class="peq suave">Contrastes verificados en <code>docs/web/diseno/sistema.md</code>: texto ≥ 4,5:1 y elementos de interfaz ≥ 3:1 en ambos modos.</p>
+      <div class="fila">
+        <button class="boton" type="button">Primario</button>
+        <button class="boton boton-secundario" type="button">Secundario</button>
+        <button class="boton boton-fantasma" type="button">Fantasma</button>
+        <button class="boton" type="button" disabled>Deshabilitado</button>
+        <span class="motor-pildora"><span class="punto punto-apagado"></span>Apagado</span>
+        <span class="motor-pildora"><span class="punto punto-encendiendo"></span>Encendiendo</span>
+        <span class="motor-pildora"><span class="punto punto-listo"></span>Listo</span>
+      </div>
+    </section>
+
+    <p class="peq suave">Documentos: <code>sistema.md</code> (concepto, paleta, tipografía), <code>componentes.md</code>, <code>pantallas.md</code> y <code>tokens.css</code> en <code>docs/web/diseno/</code>.</p>
+  </main>
+</div></div>
+<script src="maqueta.js"></script>
+</body>
+</html>

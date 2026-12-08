@@ -1,0 +1,71 @@
+{
+  "max_len": 512,
+  "batch_eval": 64,
+  "nombre": "xlm-roberta-base-gapwise",
+  "config": {
+    "modelo_base": "xlm-roberta-base",
+    "max_len": 512,
+    "batch": 16,
+    "batch_eval": 64,
+    "epocas": 6,
+    "lr": 2e-05,
+    "lr_cabeza": 0.0001,
+    "weight_decay": 0.01,
+    "warmup": 0.1,
+    "capas_congeladas": 6,
+    "congelar_embeddings": true,
+    "paciencia": 2,
+    "fp16": true,
+    "pesos_clase": true,
+    "semilla": 42
+  },
+  "historial": {
+    "epocas": [
+      {
+        "epoca": 1,
+        "perdida_train": 1.2568,
+        "perdida_validation": 0.822,
+        "exactitud_validation": 0.6518,
+        "qwk_validation": 0.8388,
+        "segundos": 96.6
+      },
+      {
+        "epoca": 2,
+        "perdida_train": 0.7942,
+        "perdida_validation": 0.726,
+        "exactitud_validation": 0.6909,
+        "qwk_validation": 0.8635,
+        "segundos": 103.1
+      },
+      {
+        "epoca": 3,
+        "perdida_train": 0.6744,
+        "perdida_validation": 0.7806,
+        "exactitud_validation": 0.6861,
+        "qwk_validation": 0.8624,
+        "segundos": 103.3
+      },
+      {
+        "epoca": 4,
+        "perdida_train": 0.5767,
+        "perdida_validation": 0.8245,
+        "exactitud_validation": 0.6992,
+        "qwk_validation": 0.8601,
+        "segundos": 103.3
+      }
+    ],
+    "mejor_epoca": 2,
+    "mejor_qwk_validation": 0.8634676543635813,
+    "segundos": 408.5,
+    "parametros_entrenables": 43122438,
+    "parametros_totales": 278048262
+  },
+  "idiomas": [
+    "de",
+    "en",
+    "es",
+    "fr",
+    "it",
+    "pt"
+  ]
+}

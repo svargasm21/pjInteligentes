@@ -1,0 +1,138 @@
+/*
+ * Gapwise: tokens de diseño (v1, "Moderno y cálido").
+ * Sin dependencias. Copiar tal cual a web/src/tokens.css e importarlo antes de los estilos.
+ *
+ * Modo claro + oscuro automático: cada color usa light-dark(), que sigue a prefers-color-scheme
+ * gracias a `color-scheme: light dark`. Soporte: Chrome/Edge 123+, Firefox 120+, Safari 17.5+.
+ * Forzar un tema (solo maquetas o pruebas): <html data-tema="claro"> o <html data-tema="oscuro">.
+ * Contrastes verificados (WCAG 2.x) en docs/web/diseno/sistema.md.
+ */
+
+:root {
+  color-scheme: light dark;
+
+  /* ---------- Superficies y texto ---------- */
+  --color-fondo: light-dark(#fbf7f1, #15121a);            /* crema cálido / ciruela muy oscuro */
+  --color-fondo-decor: light-dark(#f6eee4, #1b1722);      /* manchas suaves del fondo */
+  --color-superficie: light-dark(#ffffff, #211c29);       /* tarjetas */
+  --color-superficie-suave: light-dark(#f5efe7, #2b2534); /* campos, pistas, zonas secundarias */
+  --color-superficie-elevada: light-dark(#ffffff, #2b2534);
+  --color-texto: light-dark(#221c18, #f4efe9);            /* 16,8:1 / 14,6:1 sobre superficie */
+  --color-texto-suave: light-dark(#5e544c, #bdb3aa);      /* 6,9:1 / 8,1:1 */
+  --color-borde: light-dark(#e6dcd1, #3a3444);            /* decorativo (separadores) */
+  --color-borde-control: light-dark(#8a7d72, #8e8598);    /* campos y controles: 4,0:1 / 4,7:1 */
+
+  /* ---------- Marca ---------- */
+  --color-primario: light-dark(#4f3cc9, #a99bff);         /* violeta tinta: 7,4:1 / 7,0:1 */
+  --color-primario-hover: light-dark(#3f2db0, #c2b8ff);
+  --color-primario-fuerte: light-dark(#2e1f8f, #d7d0ff);
+  --color-sobre-primario: light-dark(#ffffff, #17112e);   /* texto en botones primarios: 7,4:1 / 7,6:1 */
+  --color-primario-suave: light-dark(#eeebfd, #261f45);   /* fondos de chips y selección */
+  --color-primario-suave-texto: light-dark(#3f2db0, #c9c0ff); /* 8,1:1 / 9,1:1 */
+
+  --color-acento: light-dark(#e2572b, #ff8e63);           /* mandarina: solo gráfico/decorativo en claro (3,5:1) */
+  --color-acento-texto: light-dark(#b4431a, #ff8e63);     /* texto acento: 5,6:1 / 7,4:1 */
+  --color-acento-suave: light-dark(#fde8de, #3a2219);
+
+  /* ---------- Semánticos (texto sobre su fondo ≥ 6:1) ---------- */
+  --color-exito: light-dark(#17663a, #7ee0a6);
+  --color-exito-fondo: light-dark(#e3f4e9, #12301f);
+  --color-exito-borde: light-dark(#1f8a4c, #4fcb85);
+  --color-error: light-dark(#a8251b, #ffa59c);
+  --color-error-fondo: light-dark(#fdecea, #3a1714);
+  --color-error-borde: light-dark(#c8372b, #ff8a80);
+  --color-aviso: light-dark(#7a4a00, #f7c873);
+  --color-aviso-fondo: light-dark(#fff3d6, #352608);
+  --color-aviso-borde: light-dark(#d39a2c, #b8862c);
+  --color-info: var(--color-primario-suave-texto);
+  --color-info-fondo: var(--color-primario-suave);
+
+  /* ---------- Estado del motor (punto + texto, nunca solo color) ---------- */
+  --color-motor-listo: light-dark(#1f8a4c, #4fcb85);        /* 4,4:1 / 8,1:1 */
+  --color-motor-encendiendo: light-dark(#b76e00, #f2a93b);  /* 4,0:1 / 8,3:1 */
+  --color-motor-apagado: light-dark(#7a7069, #9c929f);      /* 4,8:1 / 5,6:1 */
+
+  /* ---------- Gráfico de niveles: una sola escala (violeta) ---------- */
+  --color-barra: var(--color-primario);
+  --color-barra-estimada: var(--color-primario-fuerte);
+  --color-barra-pista: light-dark(#efeaf9, #2f2940);
+
+  /* ---------- Deshabilitado ---------- */
+  --color-deshabilitado-fondo: light-dark(#ece6de, #2b2534);
+  --color-deshabilitado-texto: light-dark(#6e655e, #9a919f); /* 4,6:1 / 4,9:1 */
+
+  /* ---------- Foco ---------- */
+  --color-foco: var(--color-primario);
+  --anillo-foco: 0 0 0 2px var(--color-superficie), 0 0 0 5px var(--color-foco);
+
+  /* ---------- Tipografía (fuentes del sistema: nada se descarga) ---------- */
+  --fuente-texto: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue",
+    Roboto, "Noto Sans", Arial, sans-serif;
+  --fuente-titulos: ui-rounded, "SF Pro Rounded", "Segoe UI Variable Display", "Segoe UI", system-ui,
+    -apple-system, Roboto, "Noto Sans", sans-serif;
+  --fuente-mono: ui-monospace, "Cascadia Code", "SF Mono", Consolas, "Liberation Mono", monospace;
+
+  --texto-xs: 0.75rem;   /* 12 px: solo etiquetas en mayúsculas */
+  --texto-s: 0.875rem;   /* 14 px */
+  --texto-m: 1rem;       /* 16 px: cuerpo */
+  --texto-l: 1.125rem;   /* 18 px */
+  --texto-xl: 1.375rem;  /* 22 px: h2 */
+  --texto-2xl: clamp(1.625rem, 1.2rem + 1.6vw, 2.125rem); /* h1: 26–34 px */
+  --texto-nivel: clamp(3.5rem, 2.6rem + 3.6vw, 5rem);       /* la cifra del nivel: 56–80 px */
+  --peso-normal: 400;
+  --peso-medio: 550;
+  --peso-fuerte: 700;
+  --peso-titulo: 750;
+  --interlinea: 1.55;
+  --interlinea-titulo: 1.2;
+
+  /* ---------- Espaciado (base 4 px) ---------- */
+  --espacio-1: 0.25rem;  /* 4 */
+  --espacio-2: 0.5rem;   /* 8 */
+  --espacio-3: 0.75rem;  /* 12 */
+  --espacio-4: 1rem;     /* 16 */
+  --espacio-5: 1.5rem;   /* 24 */
+  --espacio-6: 2rem;     /* 32 */
+  --espacio-7: 3rem;     /* 48 */
+  --espacio-8: 4rem;     /* 64 */
+  --ancho-contenido: 72rem;  /* 1152 px */
+  --ancho-lectura: 42rem;    /* 672 px */
+
+  /* ---------- Radios ---------- */
+  --radio-s: 0.5rem;     /* 8: chips pequeños, etiquetas */
+  --radio-m: 0.75rem;    /* 12: campos y botones */
+  --radio-l: 1.25rem;    /* 20: tarjetas */
+  --radio-xl: 1.75rem;   /* 28: tarjeta protagonista (resultado, motor) */
+  --radio-pildora: 999px;
+
+  /* ---------- Sombras (cálidas, nunca negras puras) ---------- */
+  /* light-dark() solo acepta colores: el tinte cambia por tema y la geometría es común. */
+  --sombra-tinte: light-dark(rgb(60 40 20 / 0.07), rgb(0 0 0 / 0.38));
+  --sombra-tinte-fuerte: light-dark(rgb(60 40 20 / 0.12), rgb(0 0 0 / 0.5));
+  --sombra-1: 0 1px 2px var(--sombra-tinte);
+  --sombra-2: 0 2px 6px var(--sombra-tinte), 0 8px 24px var(--sombra-tinte);
+  --sombra-3: 0 4px 12px var(--sombra-tinte), 0 18px 48px var(--sombra-tinte-fuerte);
+  --sombra-primario: 0 6px 18px color-mix(in srgb, var(--color-primario) 35%, transparent);
+
+  /* ---------- Movimiento ---------- */
+  --duracion-rapida: 120ms;
+  --duracion-media: 220ms;
+  --duracion-lenta: 420ms;
+  --curva-salida: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --curva-rebote: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* ---------- Capas ---------- */
+  --capa-cabecera: 20;
+  --capa-barra-inferior: 30;
+}
+
+:root[data-tema="claro"] { color-scheme: light; }
+:root[data-tema="oscuro"] { color-scheme: dark; }
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duracion-rapida: 0ms;
+    --duracion-media: 0ms;
+    --duracion-lenta: 0ms;
+  }
+}

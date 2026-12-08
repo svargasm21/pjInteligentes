@@ -1,0 +1,8 @@
+# Dependencias de la pasarela (Render). Se instala el paquete con `pip install --no-deps .`
+# y luego este archivo, para no traer spaCy, pandas, scikit-learn ni torch.
+# Debe coincidir con pydantic (dependencias base) + el extra `web` de pyproject.toml
+# (lo comprueba tests/test_web_contrato.py).
+pydantic>=2.7,<3
+fastapi>=0.115
+uvicorn[standard]>=0.30
+httpx>=0.27

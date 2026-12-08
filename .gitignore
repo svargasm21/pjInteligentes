@@ -1,5 +1,6 @@
 # Entorno
 .venv/
+.venv*/
 __pycache__/
 *.pyc
 *.egg-info/
@@ -32,6 +33,21 @@ _fce-released-dataset-*/
 # Secretos
 .env
 
-# Modelos descargados de Kaggle (pesos pesados; se guardan fuera de git)
-modelos/
+# Modelos: solo el clasificador final entra al repo, con Git LFS (lo pide el profesor).
+modelos/*
+!modelos/clasificador_multilingue/
+!modelos/clasificador_multilingue/*.safetensors
 resultados/*.zip
+
+# App web (frontend)
+node_modules/
+frontend/dist/
+frontend/coverage/
+frontend/test-results/
+frontend/playwright-report/
+
+# Claude Code: configuracion personal (la compartida es .claude/settings.json)
+.claude/settings.local.json
+
+# IntelliJ: configuracion personal
+.idea/workspace.xml
