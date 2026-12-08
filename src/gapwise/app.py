@@ -21,7 +21,7 @@ from typing import Any, Optional
 import gradio as gr
 
 # Añadir src al path para importaciones relativas
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", ".."))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from gapwise.app_servicio import (
     analizar,
@@ -70,12 +70,10 @@ def lanzar_aplicacion(
         estimador = EstimadorFijo([0.1, 0.1, 0.6, 0.1, 0.05, 0.05])
 
     if llm is None:
-        from gapwise.ejercicios.llm import LLMFalso
-
-        llm = LLMFalso({
-            "I have seen him yesterday.": '{"oraciones": [{"original": "I have seen him yesterday.", "corregida": "I saw him yesterday.", "errores": [{"fragmento": "seen", "correccion": "saw", "categoria": "tiempos_verbales"}]}], "tema": "test verb tense"}',
-            "She don't like it.": '{"oraciones": [{"original": "She don\'t like it.", "corregida": "She doesn\'t like it.", "errores": [{"fragmento": "don\'t", "correccion": "doesn\'t", "categoria": "forma_verbal"}]}], "tema": "test verb form"}',
-        })
+        llm = LLMFalso([
+            '{"oraciones": [{"original": "I have seen him yesterday.", "corregida": "I saw him yesterday.", "errores": [{"fragmento": "seen", "correccion": "saw", "categoria": "tiempos_verbales"}]}], "tema": "test verb tense"}',
+            '{"oraciones": [{"original": "She don\'t like it.", "corregida": "She doesn\'t like it.", "errores": [{"fragmento": "don\'t", "correccion": "doesn\'t", "categoria": "forma_verbal"}]}], "tema": "test verb form"}',
+        ])
 
     if generador is None:
         from gapwise.ejercicios.generador import Generador
@@ -131,6 +129,9 @@ def lanzar_aplicacion(
                         value=False,
                     )
                     btn_analizar = gr.Button("Analizar", variant="primary")
+                with gr.Column():
+                    sal_trans = gr.Textbox(lines=4, label="Transcripción", interactive=False)
+                    sal_idioma = gr.Textbox(label="Idioma detectado", interactive=False)
 
         # --- PESTAÑA 2: DIAGNÓSTICO ---
         with gr.Tab("Diagnóstico") as tab_diag:
@@ -197,15 +198,36 @@ def lanzar_aplicacion(
             )
 
             # Formatear respuestas para la UI
-            perfil_json = json.dumps(resultado["perfil"].model_dump() if resultado["perfil"] else {})
+            perfil = resultado["perfil"]
+            perfil_json = json.dumps(perfil.model_dump() if perfil else {})
             evidencias_json = json.dumps({})  # placeholder
             practica_json = json.dumps(resultado["practica"].model_dump() if resultado["practica"] else {})
             avisos_texto = "\n".join(resultado["avisos"]) if resultado["avisos"] else "Sin avisos."
+
+            if perfil:
+                debilities_texto = ", ".join(
+                    f"{d.categoria} ({d.conteo})" for d in perfil.debilidades
+                ) or "Sin debilidades detectadas."
+                tema_texto = perfil.tema or "Ninguno"
+                evidencias_items = []
+                for d in perfil.debilidades:
+                    for ev in d.evidencias:
+                        evidencias_items.append(
+                            f"{ev.oracion_original} -> {ev.oracion_corregida} ({ev.codigo})"
+                        )
+                evidencias_texto = "\n".join(evidencias_items) if evidencias_items else "Sin evidencias."
+            else:
+                debilities_texto = "Sin perfil."
+                tema_texto = "Ninguno"
+                evidencias_texto = "Sin evidencias."
 
             return [
                 resultado["transcripcion"],  # transcripcion
                 resultado["idioma"],  # idioma
                 resultado["nivel"],  # nivel
+                debilities_texto,  # debilidades
+                evidencias_texto,  # evidencias
+                tema_texto,  # tema
                 perfil_json,  # perfil (JSON)
                 evidencias_json,  # evidencias (JSON)
                 avisos_texto,  # avisos
@@ -261,17 +283,20 @@ def lanzar_aplicacion(
             fn=handle_analizar,
             inputs=[texto, audio, idioma, mixto],
             outputs=[
-                "text",
-                "text",
-                "text",
-                "state",
-                "state",
-                "markdown",
-                "state",
-                "number",
-                "state",
-                "state",
-                "markdown",
+                sal_trans,
+                sal_idioma,
+                diagn_nivel,
+                diagn_debilities,
+                diagn_evidencias,
+                diagn_tema,
+                state,
+                state,
+                diagn_avisos,
+                practica_ejercicios,
+                practica_indice,
+                state,
+                state,
+                avisos_calificacion,
             ],
         )
 

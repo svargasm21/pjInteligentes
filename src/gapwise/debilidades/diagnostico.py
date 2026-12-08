@@ -276,7 +276,7 @@ def diagnosticar_texto(
 
         # --- Usar ERRANT para alinear original vs. corregida ---
         try:
-            anotador = annotador_errant()
+            anotador = anotador_errant()
             parse_original = anotador.parse(original)
             parse_corregida = anotador.parse(corregida)
             anotaciones = anotador.annotate(parse_original, parse_corregida)

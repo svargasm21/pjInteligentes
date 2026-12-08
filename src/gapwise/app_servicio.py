@@ -174,7 +174,7 @@ def calificar_respuesta(
 ) -> Resultado:
     """Califica la respuesta del usuario para un ejercicio dado."""
     ejercicio = practica.ejercicios[indice]
-    return calificar_respuesta(ejercicio, respuesta_usuario)
+    return calificar(ejercicio, respuesta_usuario)
 
 
 def resumen_sesion(estado: SesionEstado) -> dict:

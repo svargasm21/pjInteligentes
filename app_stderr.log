@@ -1,0 +1,2 @@
+E:\Backup\computer_science\Unal\GapWise\pjInteligentes\src\gapwise\app.py:99: DeprecationWarning: The 'theme' parameter in the Blocks constructor will be removed in Gradio 6.0. You will need to pass 'theme' to Blocks.launch() instead.
+  with gr.Blocks(title="Gapwise", theme=gr.themes.Soft()) as demo:

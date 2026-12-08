@@ -55,6 +55,7 @@ def procesar(estimador, transcriptor, texto: str | None = None, audio=None, idio
     if estimador is None:
         salida["avisos"].append("No hay clasificador de nivel cargado.")
         return salida
+    salida["transcripcion"] = texto
     try:
         nivel = clasificar_multilingue(estimador, texto, idioma=codigo)
     except ValueError as e:
