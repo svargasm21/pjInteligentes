@@ -6,6 +6,11 @@
 https://youtu.be/t0dsUEPDE_o
 
 
+**PRESENTACION PARA LA EXPO**
+https://gapwise-presentacion-phi.vercel.app
+
+
+
 > **Para instalar y ejecutar la app en otro computador, sigue [`INSTALACION.md`](INSTALACION.md).**
 
 Código de Gapwise:
